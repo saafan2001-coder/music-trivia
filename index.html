@@ -34,14 +34,14 @@
       <h1 class="text-xl sm:text-2xl font-extrabold">
         Blind <span class="text-[#FF5E62]">Music Trivia</span>
       </h1>
-      <p class="font-arabic text-xs font-bold text-[#7B61FF]">تحدي الأغاني — خليطة كاملة بدون حرق</p>
+      <p class="font-arabic text-xs font-bold text-[#7B61FF]">تحدي الأغاني — بدون حرق</p>
     </div>
     <div class="flex items-center gap-2 text-xs font-bold">
       <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
-        Loading deck...
+        Loading set...
       </span>
       <button id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
-        Shuffle New Deck
+        New Set of Questions
       </button>
     </div>
   </header>
@@ -84,11 +84,12 @@
         <button id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
           Reveal Answer &amp; Full Clip
         </button>
-        <button id="nextBtn"<button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
-  Burn Track (Skip)
-<button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-  Next Track →
-</button>
+        <button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
+          Burn Track (Skip)
+        </button>
+        <button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+          Next Track →
+        </button>
       </div>
 
       <!-- Reveal Box (Hidden until Reveal) -->
@@ -135,177 +136,183 @@
         </div>
       </div>
 
-      <p class="text-xs text-[#585070] leading-relaxed">
-        Tip: Audio previews come from iTunes Search in the background. If a specific track has no preview in your region, tap <strong>Next Track →</strong>.
+      <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
+        Each <strong>New Set of Questions</strong> draws 12 fresh songs you haven't heard yet.
       </p>
     </aside>
 
   </main>
 
   <script>
-    // Mixed pool: Egyptian Pop, 2000s hits, Amr Diab, Umm Kulthum, George Wassouf
+    // Full 144-song pool: Amr Diab, 2000s/2010s/2020s Egyptian Pop, Pan-Arabic Hits, Umm Kulthum originals (no George Wassouf)
     const SEED_QUERIES = [
-  // Amr Diab (Classic & Modern)
-  { q: "Amr Diab Tamally Maak", tag: "Amr Diab" },
-  { q: "Amr Diab Nour El Ein", tag: "Amr Diab" },
-  { q: "Amr Diab Wein Ayamo", tag: "Amr Diab" },
-  { q: "Amr Diab Awedony", tag: "Amr Diab" },
-  { q: "Amr Diab Ragaeen", tag: "Amr Diab" },
-  { q: "Amr Diab Amarain", tag: "Amr Diab" },
-  { q: "Amr Diab El Alem Allah", tag: "Amr Diab" },
-  { q: "Amr Diab Lealy Nahary", tag: "Amr Diab" },
-  { q: "Amr Diab Wala Ala Baloh", tag: "Amr Diab" },
-  { q: "Amr Diab We Malo", tag: "Amr Diab" },
-  { q: "Amr Diab Khalik Maaya", tag: "Amr Diab" },
-  { q: "Amr Diab Wayah", tag: "Amr Diab" },
-  { q: "Amr Diab Baed El Layali", tag: "Amr Diab" },
-  { q: "Amr Diab Matkhafish", tag: "Amr Diab" },
-  { q: "Amr Diab Neqoul Eih", tag: "Amr Diab" },
-  { q: "Amr Diab El Leila", tag: "Amr Diab" },
-  { q: "Amr Diab Mafeesh Menak", tag: "Amr Diab" },
-  { q: "Amr Diab Ya Ana Ya La", tag: "Amr Diab" },
-  { q: "Amr Diab Baba", tag: "Amr Diab" },
-  { q: "Amr Diab Khatfouni", tag: "Amr Diab" },
+      // Amr Diab (Classic & Modern)
+      { q: "Amr Diab Tamally Maak", tag: "Amr Diab" },
+      { q: "Amr Diab Nour El Ein", tag: "Amr Diab" },
+      { q: "Amr Diab Wein Ayamo", tag: "Amr Diab" },
+      { q: "Amr Diab Awedony", tag: "Amr Diab" },
+      { q: "Amr Diab Ragaeen", tag: "Amr Diab" },
+      { q: "Amr Diab Amarain", tag: "Amr Diab" },
+      { q: "Amr Diab El Alem Allah", tag: "Amr Diab" },
+      { q: "Amr Diab Lealy Nahary", tag: "Amr Diab" },
+      { q: "Amr Diab Wala Ala Baloh", tag: "Amr Diab" },
+      { q: "Amr Diab We Malo", tag: "Amr Diab" },
+      { q: "Amr Diab Khalik Maaya", tag: "Amr Diab" },
+      { q: "Amr Diab Wayah", tag: "Amr Diab" },
+      { q: "Amr Diab Baed El Layali", tag: "Amr Diab" },
+      { q: "Amr Diab Matkhafish", tag: "Amr Diab" },
+      { q: "Amr Diab Neqoul Eih", tag: "Amr Diab" },
+      { q: "Amr Diab El Leila", tag: "Amr Diab" },
+      { q: "Amr Diab Mafeesh Menak", tag: "Amr Diab" },
+      { q: "Amr Diab Ya Ana Ya La", tag: "Amr Diab" },
+      { q: "Amr Diab Baba", tag: "Amr Diab" },
+      { q: "Amr Diab Khatfouni", tag: "Amr Diab" },
 
-  // 2000s & Classic Egyptian Pop
-  { q: "Tamer Hosny Ya Bint El Eh", tag: "2000s Pop" },
-  { q: "Tamer Hosny Enya Bthbha", tag: "2000s Pop" },
-  { q: "Tamer Hosny Qorbak Lya", tag: "2000s Pop" },
-  { q: "Tamer Hosny Kol Mara", tag: "2000s Pop" },
-  { q: "Tamer Hosny Aktar Wahed", tag: "2000s Pop" },
-  { q: "Sherine Ah Ya Leil", tag: "2000s Pop" },
-  { q: "Sherine Sabry Ala Bali", tag: "Egyptian Pop" },
-  { q: "Sherine Sabry Garh Tany", tag: "2000s Pop" },
-  { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
-  { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
-  { q: "Mohamed Hamaki Bahebak Kol Yom Aktar", tag: "2000s Pop" },
-  { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
-  { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
-  { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
-  { q: "Elissa Ayshalak", tag: "Pop Classics" },
-  { q: "Elissa Bastanak", tag: "2000s Pop" },
-  { q: "Elissa Kermalak", tag: "2000s Pop" },
-  { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
-  { q: "Hisham Abbas Habibi Dah", tag: "2000s Pop" },
-  { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
-  { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
-  { q: "Mohamed Fouad Habibi Ya", tag: "2000s Pop" },
-  { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
-  { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
-  { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
-  { q: "Mostafa Amar Lela", tag: "2000s Pop" },
+      // 2000s & Classic Egyptian Pop
+      { q: "Tamer Hosny Ya Bint El Eh", tag: "2000s Pop" },
+      { q: "Tamer Hosny Enya Bthbha", tag: "2000s Pop" },
+      { q: "Tamer Hosny Qorbak Lya", tag: "2000s Pop" },
+      { q: "Tamer Hosny Kol Mara", tag: "2000s Pop" },
+      { q: "Tamer Hosny Aktar Wahed", tag: "2000s Pop" },
+      { q: "Sherine Ah Ya Leil", tag: "2000s Pop" },
+      { q: "Sherine Sabry Ala Bali", tag: "Egyptian Pop" },
+      { q: "Sherine Sabry Garh Tany", tag: "2000s Pop" },
+      { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
+      { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
+      { q: "Mohamed Hamaki Bahebak Kol Yom Aktar", tag: "2000s Pop" },
+      { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
+      { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
+      { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
+      { q: "Elissa Ayshalak", tag: "Pop Classics" },
+      { q: "Elissa Bastanak", tag: "2000s Pop" },
+      { q: "Elissa Kermalak", tag: "2000s Pop" },
+      { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
+      { q: "Hisham Abbas Habibi Dah", tag: "2000s Pop" },
+      { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
+      { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
+      { q: "Mohamed Fouad Habibi Ya", tag: "2000s Pop" },
+      { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
+      { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
+      { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
+      { q: "Mostafa Amar Lela", tag: "2000s Pop" },
 
-  // 2010s Top Hits
-  { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
-  { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
-  { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
-  { q: "Sherine Sabry Mashaar", tag: "2010s Hit" },
-  { q: "Sherine Hobbo Ganna", tag: "2010s Hit" },
-  { q: "Sherine El Kadabeen", tag: "2010s Hit" },
-  { q: "Sherine El Watar El Hassas", tag: "2010s Hit" },
-  { q: "Mohamed Hamaki Ma Balash", tag: "2010s Hit" },
-  { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
-  { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
-  { q: "Nancy Ajram Ma Tegi Hena", tag: "2010s Hit" },
-  { q: "Nancy Ajram Fi Hagat", tag: "2010s Hit" },
-  { q: "Ramy Sabry Agmal Layaly", tag: "2010s Hit" },
-  { q: "Ramy Sabry Hayaty Msh Tamam", tag: "2010s Hit" },
-  { q: "Cairokee El Sekka Shemal", tag: "2010s Hit" },
-  { q: "Cairokee El Keif Tarek El Sheikh", tag: "2010s Hit" },
-  { q: "Ahmed Sheba Ah Law Le3bt Ya Zahr", tag: "2010s Hit" },
-  { q: "Moustafa Hagag Ya Mna3na3", tag: "2010s Hit" },
-  { q: "Mohamed Ramadan Ensay", tag: "2010s Hit" },
-  { q: "Hassan El Shafei Mayestahlushi", tag: "2010s Hit" },
+      // 2010s Top Hits
+      { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
+      { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
+      { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
+      { q: "Sherine Sabry Mashaar", tag: "2010s Hit" },
+      { q: "Sherine Hobbo Ganna", tag: "2010s Hit" },
+      { q: "Sherine El Kadabeen", tag: "2010s Hit" },
+      { q: "Sherine El Watar El Hassas", tag: "2010s Hit" },
+      { q: "Mohamed Hamaki Ma Balash", tag: "2010s Hit" },
+      { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
+      { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
+      { q: "Nancy Ajram Ma Tegi Hena", tag: "2010s Hit" },
+      { q: "Nancy Ajram Fi Hagat", tag: "2010s Hit" },
+      { q: "Ramy Sabry Agmal Layaly", tag: "2010s Hit" },
+      { q: "Ramy Sabry Hayaty Msh Tamam", tag: "2010s Hit" },
+      { q: "Cairokee El Sekka Shemal", tag: "2010s Hit" },
+      { q: "Cairokee El Keif Tarek El Sheikh", tag: "2010s Hit" },
+      { q: "Ahmed Sheba Ah Law Le3bt Ya Zahr", tag: "2010s Hit" },
+      { q: "Moustafa Hagag Ya Mna3na3", tag: "2010s Hit" },
+      { q: "Mohamed Ramadan Ensay", tag: "2010s Hit" },
+      { q: "Hassan El Shafei Mayestahlushi", tag: "2010s Hit" },
 
-  // 2020s Top Hits (2020–2026)
-  { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
-  { q: "Wegz El Bakht", tag: "2020s Hit" },
-  { q: "Muslim Etnaset", tag: "2020s Hit" },
-  { q: "Elissa Saad Lamjarred Min Awel Dekika", tag: "2020s Hit" },
-  { q: "El Ghazala Ray2a Karim Mahmoud Abdelaziz", tag: "2020s Hit" },
-  { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
-  { q: "Ahmed Saad Aleky Eyoun", tag: "2020s Hit" },
-  { q: "Ahmed Saad Makassarat", tag: "2020s Hit" },
-  { q: "Tamer Ashour Hayegyly Mogo", tag: "2020s Hit" },
-  { q: "Tamer Ashour Yah", tag: "2020s Hit" },
-  { q: "Tamer Hosny Lena Maad", tag: "2020s Hit" },
-  { q: "Tamer Hosny Maleket Gamal El Kon", tag: "2020s Hit" },
-  { q: "Toulait El Hob Gany", tag: "2020s Hit" },
-  { q: "Saint Levant Marwan Moussa Kalamantina", tag: "2020s Hit" },
-  { q: "Sherine Batmanna Ansak", tag: "2020s Hit" },
-  { q: "Bahaa Sultan Sahby Ya Sahby", tag: "2020s Hit" },
-  { q: "Hassan Shakosh Bent El Geran", tag: "2020s Hit" },
-  { q: "Hassan Shakosh Oud El Batal", tag: "2020s Hit" },
-  { q: "Mahmoud El Esseily Habiby Wenta Ganby", tag: "2020s Hit" },
+      // 2020s Top Hits (2020–2026)
+      { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
+      { q: "Wegz El Bakht", tag: "2020s Hit" },
+      { q: "Muslim Etnaset", tag: "2020s Hit" },
+      { q: "Elissa Saad Lamjarred Min Awel Dekika", tag: "2020s Hit" },
+      { q: "El Ghazala Ray2a Karim Mahmoud Abdelaziz", tag: "2020s Hit" },
+      { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
+      { q: "Ahmed Saad Aleky Eyoun", tag: "2020s Hit" },
+      { q: "Ahmed Saad Makassarat", tag: "2020s Hit" },
+      { q: "Tamer Ashour Hayegyly Mogo", tag: "2020s Hit" },
+      { q: "Tamer Ashour Yah", tag: "2020s Hit" },
+      { q: "Tamer Hosny Lena Maad", tag: "2020s Hit" },
+      { q: "Tamer Hosny Maleket Gamal El Kon", tag: "2020s Hit" },
+      { q: "Toulait El Hob Gany", tag: "2020s Hit" },
+      { q: "Saint Levant Marwan Moussa Kalamantina", tag: "2020s Hit" },
+      { q: "Sherine Batmanna Ansak", tag: "2020s Hit" },
+      { q: "Bahaa Sultan Sahby Ya Sahby", tag: "2020s Hit" },
+      { q: "Hassan Shakosh Bent El Geran", tag: "2020s Hit" },
+      { q: "Hassan Shakosh Oud El Batal", tag: "2020s Hit" },
+      { q: "Mahmoud El Esseily Habiby Wenta Ganby", tag: "2020s Hit" },
 
-  // Umm Kulthum (strict artist match, no remixes/covers)
-  { q: "Umm Kulthum Enta Omri", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Alf Leila Wa Leila", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Sirat El Hob", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Amal Hayati", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum El Atlal", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Fakarouni", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Baed Annak", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Lessa Faker", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Hagartak", tag: "Umm Kulthum", strictArtist: true },
-  { q: "Umm Kulthum Darit El Ayam", tag: "Umm Kulthum", strictArtist: true },
+      // Umm Kulthum (strict artist match, no remixes/covers)
+      { q: "Umm Kulthum Enta Omri", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Alf Leila Wa Leila", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Sirat El Hob", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Amal Hayati", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum El Atlal", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Fakarouni", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Baed Annak", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Lessa Faker", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Hagartak", tag: "Umm Kulthum", strictArtist: true },
+      { q: "Umm Kulthum Darit El Ayam", tag: "Umm Kulthum", strictArtist: true },
+
       // Carole Samaha
-  { q: "Carole Samaha Khallik Behalak", tag: "Arabic Pop" },
-  { q: "Carole Samaha Ettala Fia", tag: "Arabic Pop" },
-  { q: "Carole Samaha Aoul Ansak", tag: "Arabic Pop" },
-  { q: "Carole Samaha Esma'ny", tag: "Arabic Pop" },
-  { q: "Carole Samaha Yama Layaly", tag: "Arabic Pop" },
-  { q: "Carole Samaha Ghali Aliya", tag: "Arabic Pop" },
-  { q: "Carole Samaha Adwaa El Shohra", tag: "Arabic Pop" },
-  { q: "Carole Samaha Shokran", tag: "Arabic Pop" },
-  { q: "Carole Samaha Marwan Khoury Ya Rab", tag: "Arabic Pop" },
+      { q: "Carole Samaha Khallik Behalak", tag: "Arabic Pop" },
+      { q: "Carole Samaha Ettala Fia", tag: "Arabic Pop" },
+      { q: "Carole Samaha Aoul Ansak", tag: "Arabic Pop" },
+      { q: "Carole Samaha Esma'ny", tag: "Arabic Pop" },
+      { q: "Carole Samaha Yama Layaly", tag: "Arabic Pop" },
+      { q: "Carole Samaha Ghali Aliya", tag: "Arabic Pop" },
+      { q: "Carole Samaha Adwaa El Shohra", tag: "Arabic Pop" },
+      { q: "Carole Samaha Shokran", tag: "Arabic Pop" },
+      { q: "Carole Samaha Marwan Khoury Ya Rab", tag: "Arabic Pop" },
 
-  // Ramy Ayach
-  { q: "Ramy Ayach Qesset Hob", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Albi Mal", tag: "Arabic Pop" },
-  { q: "Ramy Ayach El Nas El Ray2a", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Ya Msahar Aine", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Majnoun", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Baghanilha W Badokilha", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Ghmorni Ta'ich", tag: "Arabic Pop" },
-  { q: "Ramy Ayach Tal El Sahar", tag: "Arabic Pop" },
+      // Ramy Ayach
+      { q: "Ramy Ayach Qesset Hob", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Albi Mal", tag: "Arabic Pop" },
+      { q: "Ramy Ayach El Nas El Ray2a", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Ya Msahar Aine", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Majnoun", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Baghanilha W Badokilha", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Ghmorni Ta'ich", tag: "Arabic Pop" },
+      { q: "Ramy Ayach Tal El Sahar", tag: "Arabic Pop" },
 
-  // Pan-Arabic Hits (Lebanon, Gulf, Iraq, Syria, Maghreb)
-  { q: "Wael Kfoury Law Hobna Ghalta", tag: "Arabic Pop" },
-  { q: "Wael Kfoury Omri Kello", tag: "Arabic Pop" },
-  { q: "Wael Kfoury El Bent El Awiye", tag: "Arabic Pop" },
-  { q: "Ragheb Alama Albi Esha'ha", tag: "Arabic Pop" },
-  { q: "Ragheb Alama Nasini El Donia", tag: "Arabic Pop" },
-  { q: "Ragheb Alama El Hob El Kebeer", tag: "Arabic Pop" },
-  { q: "Assi El Hellani Wani Mareq Mareet", tag: "Arabic Pop" },
-  { q: "Assi El Hellani Bahibak W Bghar", tag: "Arabic Pop" },
-  { q: "Kadim Al Sahir Zidini Ishqan", tag: "Arabic Classics" },
-  { q: "Kadim Al Sahir Qooli Uhibbuka", tag: "Arabic Classics" },
-  { q: "Kadim Al Sahir Ana Wa Laila", tag: "Arabic Classics" },
-  { q: "Marwan Khoury Kol El Qasayed", tag: "Arabic Pop" },
-  { q: "Marwan Khoury Akber Anani", tag: "Arabic Pop" },
-  { q: "Myriam Fares Ana Wel Shough", tag: "Arabic Pop" },
-  { q: "Myriam Fares Mosh Ananeya", tag: "Arabic Pop" },
-  { q: "Fares Karam El Tannoura", tag: "Arabic Pop" },
-  { q: "Najwa Karam Maloun Abou El Eshq", tag: "Arabic Pop" },
-  { q: "Assala Aktar", tag: "Arabic Pop" },
-  { q: "Assala Bent Akaber", tag: "Arabic Pop" },
-  { q: "Assala Shakhsiya Anida", tag: "Arabic Pop" },
-  { q: "Assala Ghalbati", tag: "Arabic Pop" },
-  { q: "Nawal El Zoghbi El Layali", tag: "Arabic Pop" },
-  { q: "Nawal El Zoghbi Daloona", tag: "Arabic Pop" },
-  { q: "Yara Sodfa", tag: "Arabic Pop" },
-  { q: "Joseph Attieh La Trouhi", tag: "Arabic Pop" },
-  { q: "Saad Lamjarred Lm3allem", tag: "Arabic Pop" },
-  { q: "Zouhair Bahaoui Decapotable", tag: "Arabic Pop" },
-  { q: "Fadl Shaker Ya Ghayeb", tag: "Arabic Pop" },
-  { q: "Fadl Shaker Law Ala Albi", tag: "Arabic Pop" },
-  { q: "Abeer Nehme Bala Ma Nhess", tag: "Arabic Pop" },
-  { q: "Hussain Al Jassmi Foq", tag: "Arabic Pop" },
-  { q: "Hussain Al Jassmi Seta El Sobh", tag: "Arabic Pop" },
-  { q: "Majida El Roumi Kalemat", tag: "Arabic Classics" }
-];
+      // Pan-Arabic Hits (Lebanon, Gulf, Iraq, Syria, Maghreb)
+      { q: "Wael Kfoury Law Hobna Ghalta", tag: "Arabic Pop" },
+      { q: "Wael Kfoury Omri Kello", tag: "Arabic Pop" },
+      { q: "Wael Kfoury El Bent El Awiye", tag: "Arabic Pop" },
+      { q: "Ragheb Alama Albi Esha'ha", tag: "Arabic Pop" },
+      { q: "Ragheb Alama Nasini El Donia", tag: "Arabic Pop" },
+      { q: "Ragheb Alama El Hob El Kebeer", tag: "Arabic Pop" },
+      { q: "Assi El Hellani Wani Mareq Mareet", tag: "Arabic Pop" },
+      { q: "Assi El Hellani Bahibak W Bghar", tag: "Arabic Pop" },
+      { q: "Kadim Al Sahir Zidini Ishqan", tag: "Arabic Classics" },
+      { q: "Kadim Al Sahir Qooli Uhibbuka", tag: "Arabic Classics" },
+      { q: "Kadim Al Sahir Ana Wa Laila", tag: "Arabic Classics" },
+      { q: "Marwan Khoury Kol El Qasayed", tag: "Arabic Pop" },
+      { q: "Marwan Khoury Akber Anani", tag: "Arabic Pop" },
+      { q: "Myriam Fares Ana Wel Shough", tag: "Arabic Pop" },
+      { q: "Myriam Fares Mosh Ananeya", tag: "Arabic Pop" },
+      { q: "Fares Karam El Tannoura", tag: "Arabic Pop" },
+      { q: "Najwa Karam Maloun Abou El Eshq", tag: "Arabic Pop" },
+      { q: "Assala Aktar", tag: "Arabic Pop" },
+      { q: "Assala Bent Akaber", tag: "Arabic Pop" },
+      { q: "Assala Shakhsiya Anida", tag: "Arabic Pop" },
+      { q: "Assala Ghalbati", tag: "Arabic Pop" },
+      { q: "Nawal El Zoghbi El Layali", tag: "Arabic Pop" },
+      { q: "Nawal El Zoghbi Daloona", tag: "Arabic Pop" },
+      { q: "Yara Sodfa", tag: "Arabic Pop" },
+      { q: "Joseph Attieh La Trouhi", tag: "Arabic Pop" },
+      { q: "Saad Lamjarred Lm3allem", tag: "Arabic Pop" },
+      { q: "Zouhair Bahaoui Decapotable", tag: "Arabic Pop" },
+      { q: "Fadl Shaker Ya Ghayeb", tag: "Arabic Pop" },
+      { q: "Fadl Shaker Law Ala Albi", tag: "Arabic Pop" },
+      { q: "Abeer Nehme Bala Ma Nhess", tag: "Arabic Pop" },
+      { q: "Hussain Al Jassmi Foq", tag: "Arabic Pop" },
+      { q: "Hussain Al Jassmi Seta El Sobh", tag: "Arabic Pop" },
+      { q: "Majida El Roumi Kalemat", tag: "Arabic Classics" }
+    ];
 
+    const SET_SIZE = 12;
+    const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
+    const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
+
+    let unusedPool = [];
     let deck = [];
     let index = 0;
     let scores = { A: 0, B: 0 };
@@ -325,35 +332,72 @@
       return copy;
     }
 
+    function isCleanHit(hit, item) {
+      if (!hit || !hit.previewUrl) return false;
+      const title = (hit.trackName || "").toLowerCase();
+      const artist = (hit.artistName || "").toLowerCase();
+      const album = (hit.collectionName || "").toLowerCase();
+      const combined = `${title} ${artist} ${album}`;
+
+      if (BANNED_WORDS.some(w => combined.includes(w))) return false;
+      if (artist.includes("george wassouf") || artist.includes("جورج وسوف")) return false;
+      if (item.strictArtist) {
+        return UMM_NAMES.some(name => artist.includes(name));
+      }
+      return true;
+    }
+
     async function fetchTrack(item) {
-      const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=1`;
-      const res = await fetch(url);
-      const data = await res.json();
-      const hit = data.results && data.results[0];
-      if (!hit || !hit.previewUrl) return null;
-      return {
-        title: hit.trackName,
-        artist: hit.artistName,
-        cover: (hit.artworkUrl100 || "").replace("100x100", "300x300"),
-        previewUrl: hit.previewUrl,
-        tag: item.tag
-      };
+      try {
+        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const results = data.results || [];
+        const hit = results.find(r => isCleanHit(r, item));
+        if (!hit) return null;
+        return {
+          title: hit.trackName,
+          artist: hit.artistName,
+          cover: (hit.artworkUrl100 || "").replace("100x100", "300x300"),
+          previewUrl: hit.previewUrl,
+          tag: item.tag
+        };
+      } catch {
+        return null;
+      }
     }
 
     async function buildDeck() {
       stopAllAudioAndTimers();
       revealed = false;
       revealCard.classList.add("hidden");
-      document.getElementById("deckCounter").textContent = "Building shuffled deck...";
-      document.getElementById("statusText").textContent = "Fetching mystery previews in the background...";
+      document.getElementById("deckCounter").textContent = "Loading new set...";
+      document.getElementById("statusText").textContent = "Fetching fresh mystery tracks in the background...";
 
-      const picked = shuffle(SEED_QUERIES);
-      const results = await Promise.all(picked.map(fetchTrack));
-      deck = results.filter(Boolean);
+      if (unusedPool.length < SET_SIZE) {
+        unusedPool = shuffle(SEED_QUERIES);
+      }
+
+      const freshDeck = [];
+      let safety = 0;
+      while (freshDeck.length < SET_SIZE && unusedPool.length > 0 && safety < 4) {
+        safety++;
+        const batch = unusedPool.splice(0, SET_SIZE - freshDeck.length + 2);
+        const results = await Promise.all(batch.map(fetchTrack));
+        results.filter(Boolean).forEach(track => {
+          if (freshDeck.length < SET_SIZE) freshDeck.push(track);
+        });
+      }
+
+      deck = freshDeck;
       index = 0;
 
+      document.getElementById("poolStatus").innerHTML =
+        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
+
       if (!deck.length) {
-        document.getElementById("statusText").textContent = "Could not load previews right now. Try Shuffle New Deck.";
+        document.getElementById("deckCounter").textContent = "No tracks";
+        document.getElementById("statusText").textContent = "Could not load previews right now. Try New Set of Questions.";
         return;
       }
       loadCurrentTrack();
@@ -446,27 +490,28 @@
       index = (index + 1) % deck.length;
       loadCurrentTrack();
     });
+
     document.getElementById("burnBtn").addEventListener("click", async () => {
-  if (!deck.length) return;
-  stopAllAudioAndTimers();
-  deck.splice(index, 1);
+      if (!deck.length) return;
+      stopAllAudioAndTimers();
+      deck.splice(index, 1);
 
-  if (unusedPool.length > 0) {
-    const replacement = unusedPool.splice(0, 1)[0];
-    const track = await fetchTrack(replacement);
-    if (track) deck.splice(index, 0, track);
-  }
+      if (unusedPool.length > 0) {
+        const replacement = unusedPool.splice(0, 1)[0];
+        const track = await fetchTrack(replacement);
+        if (track) deck.splice(index, 0, track);
+      }
 
-  if (!deck.length) {
-    buildDeck();
-    return;
-  }
+      if (!deck.length) {
+        buildDeck();
+        return;
+      }
 
-  if (index >= deck.length) index = 0;
-  document.getElementById("poolStatus").innerHTML =
-    `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
-  loadCurrentTrack();
-});
+      if (index >= deck.length) index = 0;
+      document.getElementById("poolStatus").innerHTML =
+        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
+      loadCurrentTrack();
+    });
 
     document.getElementById("reshuffleBtn").addEventListener("click", buildDeck);
 
