@@ -51,8 +51,13 @@
     <!-- Main Stage (2 cols) -->
     <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
 
+      <!-- Point Value Badge -->
+      <div id="pointBadge" class="mb-2 px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
+        Current Track Value: 100 pts
+      </div>
+
       <!-- Spoiler-Free Audio Orb -->
-      <div class="relative my-4 flex items-center justify-center">
+      <div class="relative my-3 flex items-center justify-center">
         <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
         <button id="playClipBtn"
           class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
@@ -78,6 +83,9 @@
 
       <!-- Controls -->
       <div class="flex flex-wrap justify-center gap-3 mb-6">
+        <button id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+          +5s Extra (50 pts)
+        </button>
         <button id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
           Start 15s Timer
         </button>
@@ -118,8 +126,8 @@
         <div class="flex items-center justify-between">
           <span id="teamAScore" class="text-3xl font-extrabold text-[#FF5E62]">0</span>
           <div class="flex gap-2">
-            <button onclick="adjustScore('A', -100)" class="w-10 h-10 rounded-xl bg-white border font-extrabold">-100</button>
-            <button onclick="adjustScore('A', 100)" class="w-10 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold">+100</button>
+            <button id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border font-extrabold text-xs">-100</button>
+            <button id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs">+100</button>
           </div>
         </div>
       </div>
@@ -130,8 +138,8 @@
         <div class="flex items-center justify-between">
           <span id="teamBScore" class="text-3xl font-extrabold text-[#7B61FF]">0</span>
           <div class="flex gap-2">
-            <button onclick="adjustScore('B', -100)" class="w-10 h-10 rounded-xl bg-white border font-extrabold">-100</button>
-            <button onclick="adjustScore('B', 100)" class="w-10 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold">+100</button>
+            <button id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border font-extrabold text-xs">-100</button>
+            <button id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs">+100</button>
           </div>
         </div>
       </div>
@@ -309,6 +317,11 @@
     ];
 
     const SET_SIZE = 12;
+    const EXTEND_STAGES = [
+      { seconds: 8, points: 100, startAt: 0, durationMs: 8000, label: "Blind 8s", nextBtn: "+5s Extra (50 pts)" },
+      { seconds: 13, points: 50, startAt: 8, durationMs: 5000, label: "Blind 13s", nextBtn: "+5s Extra (25 pts)" },
+      { seconds: 18, points: 25, startAt: 13, durationMs: 5000, label: "Blind 18s", nextBtn: "Max Extensions Used" }
+    ];
     const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
     const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
 
@@ -319,9 +332,39 @@
     let blindTimeout = null;
     let timerInterval = null;
     let revealed = false;
+    let extendStage = 0;
+    let currentPointValue = 100;
 
     const player = document.getElementById("player");
     const revealCard = document.getElementById("revealCard");
+    const extendBtn = document.getElementById("extendBtn");
+
+    function syncStageUI() {
+      const stage = EXTEND_STAGES[extendStage];
+      currentPointValue = stage.points;
+
+      const badge = document.getElementById("pointBadge");
+      badge.textContent = `Current Track Value: ${stage.points} pts`;
+      if (stage.points === 100) {
+        badge.className = "mb-2 px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase";
+      } else if (stage.points === 50) {
+        badge.className = "mb-2 px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tracking-wide uppercase";
+      } else {
+        badge.className = "mb-2 px-4 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold tracking-wide uppercase";
+      }
+
+      extendBtn.textContent = stage.nextBtn;
+      extendBtn.disabled = revealed || extendStage >= EXTEND_STAGES.length - 1;
+
+      if (!revealed) {
+        document.getElementById("playLabel").textContent = stage.label;
+      }
+
+      document.getElementById("teamAPlusBtn").textContent = `+${stage.points}`;
+      document.getElementById("teamAMinusBtn").textContent = `-${stage.points}`;
+      document.getElementById("teamBPlusBtn").textContent = `+${stage.points}`;
+      document.getElementById("teamBMinusBtn").textContent = `-${stage.points}`;
+    }
 
     function shuffle(arr) {
       const copy = [...arr];
@@ -370,6 +413,8 @@
     async function buildDeck() {
       stopAllAudioAndTimers();
       revealed = false;
+      extendStage = 0;
+      syncStageUI();
       revealCard.classList.add("hidden");
       document.getElementById("deckCounter").textContent = "Loading new set...";
       document.getElementById("statusText").textContent = "Fetching fresh mystery tracks in the background...";
@@ -406,12 +451,13 @@
     function loadCurrentTrack() {
       stopAllAudioAndTimers();
       revealed = false;
+      extendStage = 0;
+      syncStageUI();
       revealCard.classList.add("hidden");
       const current = deck[index];
       player.src = current.previewUrl;
       document.getElementById("deckCounter").textContent = `Track ${index + 1} / ${deck.length}`;
       document.getElementById("statusText").innerHTML = 'No spoilers on screen. Tap <strong>Blind 8s</strong> to hear the mystery track.';
-      document.getElementById("playLabel").textContent = "Blind 8s";
       document.getElementById("playIcon").textContent = "▶";
       resetTimerBar();
     }
@@ -441,14 +487,36 @@
       document.getElementById("playIcon").textContent = "⏸";
 
       if (!revealed) {
-        document.getElementById("statusText").textContent = "Playing 8-second blind snippet...";
+        const stage = EXTEND_STAGES[extendStage];
+        document.getElementById("statusText").textContent = `Playing ${stage.seconds}-second blind snippet (${stage.points} pts)...`;
         blindTimeout = setTimeout(() => {
           player.pause();
           document.getElementById("orbRing").classList.add("hidden");
           document.getElementById("playIcon").textContent = "▶";
-          document.getElementById("statusText").textContent = "Snippet ended — start the 15s buzzer timer or reveal!";
-        }, 8000);
+          document.getElementById("statusText").textContent = "Snippet ended — extend, start the 15s buzzer timer, or reveal!";
+        }, stage.seconds * 1000);
       }
+    });
+
+    extendBtn.addEventListener("click", () => {
+      if (!deck.length || revealed || extendStage >= EXTEND_STAGES.length - 1) return;
+      clearTimeout(blindTimeout);
+      extendStage += 1;
+      const stage = EXTEND_STAGES[extendStage];
+      syncStageUI();
+
+      player.currentTime = stage.startAt;
+      player.play().catch(() => {});
+      document.getElementById("orbRing").classList.remove("hidden");
+      document.getElementById("playIcon").textContent = "⏸";
+      document.getElementById("statusText").textContent = `Playing 5 extra seconds (${stage.seconds}s total) — now worth ${stage.points} pts!`;
+
+      blindTimeout = setTimeout(() => {
+        player.pause();
+        document.getElementById("orbRing").classList.add("hidden");
+        document.getElementById("playIcon").textContent = "▶";
+        document.getElementById("statusText").textContent = `Extra 5s ended — now worth ${stage.points} pts. Start timer or reveal!`;
+      }, stage.durationMs);
     });
 
     document.getElementById("startTimerBtn").addEventListener("click", () => {
@@ -473,6 +541,7 @@
       if (!deck.length) return;
       clearTimeout(blindTimeout);
       revealed = true;
+      extendBtn.disabled = true;
       const current = deck[index];
       document.getElementById("eraBadge").textContent = current.tag;
       document.getElementById("trackTitle").textContent = current.title;
