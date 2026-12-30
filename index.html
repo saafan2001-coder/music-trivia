@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
   <style>
     body {
       font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
@@ -38,240 +38,334 @@
     .score-pop { animation: scorePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .delta-float { animation: deltaFloat 0.95s ease-out forwards; }
     .blurred-img {
-      filter: blur(12px) grayscale(40%);
-      transition: filter 0.5s ease;
+      filter: blur(14px) grayscale(35%);
+      transition: filter 0.55s ease;
     }
     .blurred-img.revealed {
       filter: blur(0px) grayscale(0%);
     }
   </style>
 </head>
-<body class="min-h-screen text-[#2240] flex flex-col">
+<body class="min-h-screen text-[#282240] flex flex-col">
 
-  <!-- Header -->
-  <header class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-        <span>Blind <span class="text-[#FF5E62]">Music Trivia</span></span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF]">Pro</span>
+  <!-- ==============================================
+       START SCREEN (Landing)
+       ============================================== -->
+  <section id="startScreen" class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 flex flex-col justify-center">
+    <div class="bg-white rounded-[2.5rem] p-8 sm:p-10 border border-[#282240]/10 shadow-[0_24px_70px_rgba(40,34,64,0.1)] text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] text-xs font-extrabold uppercase tracking-wider mb-4">
+        Saafan's Game night
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black mb-2">
+        Music <span class="text-[#FF5E62]">Trivia</span> Hub
       </h1>
-      <p class="font-arabic text-xs font-bold text-[#585070]">تحدي الأغاني — وضعين للمنافسة</p>
-    </div>
-    <div class="flex items-center gap-2 text-xs font-bold">
-      <!-- Game Mode Switcher -->
-      <div class="inline-flex rounded-full bg-[#f1eef9] p-1 border border-[#282240]/10">
-        <button id="modeBlindBtn" onclick="switchGameMode('blind')" class="px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition">
-          1. Blind Music
+      <p class="font-arabic text-base font-bold text-[#585070] mb-8">
+        اختار مود اللعبة واكتب أسامي الفرق وابدأ التحدي!
+      </p>
+
+      <!-- Team Names Setup -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8 text-left">
+        <div class="p-4 rounded-2xl bg-[#fff1f2] border-2 border-[#FF5E62]/25">
+          <label class="block text-[11px] font-black uppercase tracking-wider text-[#FF5E62] mb-1">Team 1 Name</label>
+          <input id="startTeamA" value="Team 1" class="w-full bg-white px-3 py-2 rounded-xl font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40" />
+        </div>
+        <div class="p-4 rounded-2xl bg-[#f5f3ff] border-2 border-[#7B61FF]/25">
+          <label class="block text-[11px] font-black uppercase tracking-wider text-[#7B61FF] mb-1">Team 2 Name</label>
+          <input id="startTeamB" value="Team 2" class="w-full bg-white px-3 py-2 rounded-xl font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40" />
+        </div>
+      </div>
+
+      <!-- 3 Mode Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left">
+        <button data-start-mode="blind" class="start-mode-card p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-[#7B61FF] text-white mb-3">Mode 1</span>
+            <h2 class="font-extrabold text-lg mb-1">Blind Music</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              8 ثواني إنسترومينتال (بدون حرق)، ولما تدوس Reveal تشتغل من أشهر حتة في الأغنية!
+            </p>
+          </div>
         </button>
-        <button id="modeLyricsBtn" onclick="switchGameMode('lyrics')" class="px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
-          2. Complete Lyrics
+
+        <button data-start-mode="lyrics" class="start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#FF5E62]/40 transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-[#FF5E62] text-white mb-3">Mode 2</span>
+            <h2 class="font-extrabold text-lg mb-1">Complete Lyrics</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              كلام مكتوب وناقص تكمله مع تايمر وتلميحات (سنة الإصدار، الكاتب، صورة بليرد).
+            </p>
+          </div>
+        </button>
+
+        <button data-start-mode="cutoff" class="start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-emerald-400 transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500 text-white mb-3">Mode 3</span>
+            <h2 class="font-extrabold text-lg mb-1">Audio Cutoff</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              مقطع غير مشهور يشتغل ويقطع فجأة، كمل الجملة، ولما تدوس Reveal يكمل من نفس اللحظة!
+            </p>
+          </div>
         </button>
       </div>
 
-      <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
-        Loading set...
-      </span>
-      <button id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
-        New Set
+      <button onclick="launchGameFromStart()"
+        class="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold text-lg shadow-xl hover:scale-105 active:scale-95 transition">
+        Start Game ▶
       </button>
     </div>
-  </header>
+  </section>
 
-  <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-
-    <!-- Main Stage (2 cols) -->
-    <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
-
-      <!-- ==============================================
-           MODE 1: BLIND MUSIC TRIVIA VIEW
-           ============================================== -->
-      <div id="viewBlind" class="w-full flex flex-col items-center">
-        <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
-          <span id="pointBadge" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
-            Current Track Value: 100 pts
-          </span>
-          <div class="inline-flex rounded-full bg-[#f5f2fc] p-1 border border-[#282240]/10 text-xs font-extrabold">
-            <button data-zone="intro" class="zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition">Intro Music</button>
-            <button data-zone="mid" class="zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition">Mid Instrumental</button>
-          </div>
-        </div>
-
-        <div class="relative my-3 flex items-center justify-center">
-          <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
-          <button id="playClipBtn"
-            class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
-            <span id="playIcon" class="text-3xl">▶</span>
-            <span id="playLabel" class="text-xs tracking-wide uppercase">Cue 8s</span>
-          </button>
-        </div>
-
-        <p id="statusText" class="text-sm font-semibold text-[#585070] mb-4">
-          Restricted to intro/mid music cues to avoid song titles. Tap <strong>Cue 8s</strong> to listen.
-        </p>
-
-        <!-- 15s Timer Bar -->
-        <div class="w-full max-w-md mb-6">
-          <div class="flex justify-between text-xs font-extrabold text-[#585070] mb-1.5">
-            <span>BUZZER TIMER</span>
-            <span id="timerReadout">15s</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden">
-            <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] transition-all duration-200"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3 mb-6">
-          <button id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
-            +5s Mid Cue (50 pts)
-          </button>
-          <button id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Start 15s Timer
-          </button>
-          <button id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
-            Reveal Answer & Full Clip
-          </button>
-          <button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
-            Burn Track (Skip)
-          </button>
-          <button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Next Track →
-          </button>
+  <!-- ==============================================
+       GAME SHELL (Hidden until Start)
+       ============================================== -->
+  <div id="gameShell" class="hidden flex-col min-h-screen">
+    <!-- Header -->
+    <header class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button onclick="backToStartScreen()" class="px-3 py-1.5 rounded-full bg-white border border-[#282240]/15 text-xs font-extrabold text-[#585070] hover:text-[#282240] shadow-sm transition">
+          ← Menu
+        </button>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold">
+            Blind <span class="text-[#FF5E62]">Music Trivia</span>
+          </h1>
+          <p class="font-arabic text-[11px] font-bold text-[#7B61FF]">3 مودز للمنافسة</p>
         </div>
       </div>
 
-      <!-- ==============================================
-           MODE 2: COMPLETE THE LYRICS VIEW
-           ============================================== -->
-      <div id="viewLyrics" class="hidden w-full flex flex-col items-center">
-        <div class="w-full flex items-center justify-between gap-3 mb-4">
-          <span class="px-4 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold tracking-wide uppercase">
-            Lyrics Challenge • أكمّل الجملة
-          </span>
-          <span id="lyricsTimer" class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold font-mono">
-            30s Remaining
-          </span>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <!-- Quick Mode Switcher -->
+        <div class="inline-flex rounded-full bg-[#f1eef9] p-1 border border-[#282240]/10">
+          <button id="modeBlindBtn" onclick="switchGameMode('blind')" class="px-3 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition">
+            1. Blind
+          </button>
+          <button id="modeLyricsBtn" onclick="switchGameMode('lyrics')" class="px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
+            2. Lyrics
+          </button>
+          <button id="modeCutoffBtn" onclick="switchGameMode('cutoff')" class="px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
+            3. Cutoff
+          </button>
         </div>
 
-        <!-- Lyrics Prompt Card -->
-        <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/30 p-6 sm:p-8 mb-6 text-center shadow-lg">
-          <span id="lyricsTag" class="text-xs font-extrabold text-[#7B61FF] uppercase block mb-1"></span>
-          <h2 id="lyricsSnippet" class="font-arabic text-2xl sm:text-3xl font-black text-[#282240] leading-relaxed my-3" dir="rtl"></h2>
-          <p class="text-xs text-[#585070] font-medium">أكمل كلمات السطر التالي بناءً على الأغنية الأصلية</p>
-        </div>
+        <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
+          Loading set...
+        </span>
+        <button id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
+          New Set
+        </button>
+      </div>
+    </header>
 
-        <!-- Interactive Hints Area -->
-        <div class="w-full max-w-lg bg-white rounded-2xl border border-[#282240]/10 p-4 mb-6 shadow-sm">
-          <p class="text-[11px] font-bold text-[#585070] uppercase tracking-wider mb-3 text-left">💡 Hint Helpers (Optional)</p>
-          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-left">
-            <button id="hintYearBtn" onclick="revealLyricHint('year')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>📅 سنة الإصدار</span>
-              <span id="hintYearLabel" class="opacity-70">Show</span>
-            </button>
-            <button id="hintWriterBtn" onclick="revealLyricHint('writer')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>✍️ كاتب/ملحن</span>
-              <span id="hintWriterLabel" class="opacity-70">Show</span>
-            </button>
-            <div id="hintVisualBox" class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mt-1">
-              <span class="flex items-center gap-2">
-                <span class="text-base">🖼️</span>
-                <span class="text-[#585070]">Blured Artwork</span>
-              </span>
-              <button id="hintArtworkBtn" onclick="revealLyricHint('artwork')" class="px-3 py-1 rounded-lg bg-amber-400 text-[#282240] font-bold text-xs hover:brightness-105 transition">
-                Unblur Cover
-              </button>
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+      <!-- Main Stage (2 cols) -->
+      <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
+
+        <!-- MODE 1: BLIND MUSIC TRIVIA -->
+        <div id="viewBlind" class="w-full flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
+            <span id="pointBadge" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
+              Current Track Value: 100 pts
+            </span>
+            <div class="inline-flex rounded-full bg-[#f5f2fc] p-1 border border-[#282240]/10 text-xs font-extrabold">
+              <button data-zone="intro" class="zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition">Intro Music</button>
+              <button data-zone="mid" class="zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition">Mid Instrumental</button>
             </div>
           </div>
-          <div id="blurContainer" class="mt-4 flex justify-center hidden">
-            <img id="artworkHintImg" src="" alt="Artwork hint" class="w-36 h-36 rounded-2xl object-cover blurred-img border shadow" />
+
+          <div class="relative my-3 flex items-center justify-center">
+            <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
+            <button id="playClipBtn"
+              class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
+              <span id="playIcon" class="text-3xl">▶</span>
+              <span id="playLabel" class="text-xs tracking-wide uppercase">Cue 8s</span>
+            </button>
+          </div>
+
+          <p id="statusText" class="text-sm font-semibold text-[#585070] mb-4">
+            Restricted to intro/mid music cues. Reveal jumps to the famous part!
+          </p>
+
+          <!-- 15s Timer Bar -->
+          <div class="w-full max-w-md mb-6">
+            <div class="flex justify-between text-xs font-extrabold text-[#585070] mb-1.5">
+              <span>BUZZER TIMER</span>
+              <span id="timerReadout">15s</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden">
+              <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] transition-all duration-200"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 mb-2">
+            <button id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              +5s Mid Cue (50 pts)
+            </button>
+            <button id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+              Start 15s Timer
+            </button>
+            <button id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal &amp; Famous Part
+            </button>
+            <button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
+              Burn Track
+            </button>
+            <button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+              Next Track →
+            </button>
           </div>
         </div>
 
-        <!-- Answer & Reveal Controls -->
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button onclick="checkLyricAnswer(true)" class="px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow hover:bg-emerald-600 transition">
-            عرفنا التكملة! (Correct)
-          </button>
-          <button id="showFullLyricsBtn" onclick="showFullLyricsRevealed()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
-            Reveal Answer & Song
-          </button>
-          <button onclick="nextLyricsQuestion()" class="px-5 py-3.5 rounded-2xl bg-slate-100 text-[#585070] font-extrabold text-sm hover:bg-slate-200 transition">
-            Skip →
-          </button>
-        </div>
-      </div>
+        <!-- MODE 2: COMPLETE LYRICS (Written + Hints) -->
+        <div id="viewLyrics" class="hidden w-full flex flex-col items-center">
+          <div class="w-full flex items-center justify-between gap-3 mb-4">
+            <span class="px-4 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold tracking-wide uppercase">
+              Lyrics Challenge • أكمّل الجملة
+            </span>
+            <span id="lyricsTimer" class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold font-mono">
+              30s Remaining
+            </span>
+          </div>
 
-      <!-- ==============================================
-           SHARED REVEAL & PLAYER CARD (Shown on Reveal)
-           ============================================== -->
-      <div id="revealCard" class="hidden w-full max-w-md rounded-3xl bg-[#fffaf5] border-2 border-[#7B61FF]/25 p-5 flex items-center gap-4 text-left mt-6">
-        <img id="coverImg" src="" alt="Album cover" class="w-20 h-20 rounded-2xl object-cover bg-[#ece7f8] shrink-0" />
-        <div class="min-w-0">
-          <span id="eraBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-1"></span>
-          <h2 id="trackTitle" class="font-arabic text-xl font-extrabold truncate"></h2>
-          <p id="artistName" class="text-sm font-bold text-[#585070] truncate"></p>
-        </div>
-      </div>
+          <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/30 p-6 sm:p-8 mb-6 text-center shadow-lg">
+            <span id="lyricsTag" class="text-xs font-extrabold text-[#7B61FF] uppercase block mb-1"></span>
+            <h2 id="lyricsSnippet" class="font-arabic text-2xl sm:text-3xl font-black text-[#282240] leading-relaxed my-3" dir="rtl"></h2>
+            <p class="text-xs text-[#585070] font-medium">أكمل كلمات السطر الناقص من الأغنية</p>
+          </div>
 
-      <audio id="player" preload="none"></audio>
-    </section>
+          <!-- Hints Box -->
+          <div class="w-full max-w-lg bg-white rounded-2xl border border-[#282240]/10 p-4 mb-6 shadow-sm">
+            <p class="text-[11px] font-bold text-[#585070] uppercase tracking-wider mb-3 text-left">Hints (Optional)</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-left">
+              <button onclick="revealLyricHint('year')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition flex items-center justify-between">
+                <span>📅 سنة الإصدار</span>
+                <span id="hintYearLabel" class="opacity-70">Show</span>
+              </button>
+              <button onclick="revealLyricHint('writer')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition flex items-center justify-between">
+                <span>✍️ كاتب/ملحن</span>
+                <span id="hintWriterLabel" class="opacity-70">Show</span>
+              </button>
+              <div id="hintVisualBox" class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mt-1">
+                <span class="text-[#585070]">🖼️ Blurred Cover Hint</span>
+                <button onclick="revealLyricHint('artwork')" class="px-3 py-1 rounded-lg bg-amber-400 text-[#282240] font-bold text-xs hover:brightness-105 transition">
+                  Show / Unblur
+                </button>
+              </div>
+            </div>
+            <div id="blurContainer" class="mt-4 flex justify-center hidden">
+              <img id="artworkHintImg" src="" alt="Artwork hint" class="w-36 h-36 rounded-2xl object-cover blurred-img border shadow" />
+            </div>
+          </div>
 
-    <!-- Delightful Scoreboard (1 col) -->
-    <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="font-extrabold text-lg flex items-center gap-1.5">✨ Scoreboard</h2>
-          <p id="leaderBanner" class="text-[11px] font-extrabold text-[#7B61FF]">Tied — Game On!</p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button onclick="showFullLyricsRevealed()" class="px-6 py-3.5 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal Answer
+            </button>
+            <button onclick="nextLyricsQuestion()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
+              Next Lyric →
+            </button>
+          </div>
         </div>
-        <button id="resetScoresBtn" class="text-xs font-bold text-[#FF5E62] hover:underline">Reset</button>
-      </div>
 
-      <!-- Team A -->
-      <div id="teamACard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#FF5E62]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E62] text-white">Team A</span>
-          <span id="teamACrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
+        <!-- MODE 3: AUDIO VERSE CUTOFF -->
+        <div id="viewCutoff" class="hidden w-full flex flex-col items-center">
+          <div class="mb-3 px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide uppercase">
+            Audio Verse Cutoff • كمل بالسمع
+          </div>
+
+          <div class="relative my-3 flex items-center justify-center">
+            <div id="cutoffRing" class="hidden absolute w-36 h-36 rounded-full bg-emerald-400/30 ring-anim"></div>
+            <button id="playCutoffBtn"
+              class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-emerald-500 via-teal-500 to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
+              <span id="cutoffIcon" class="text-3xl">▶</span>
+              <span id="cutoffLabel" class="text-xs tracking-wide uppercase">Play Verse</span>
+            </button>
+          </div>
+
+          <p id="cutoffStatus" class="text-sm font-semibold text-[#585070] mb-6 max-w-md">
+            Plays a less-famous verse and cuts off mid-line. Guess the next words, then hit <strong>Reveal &amp; Continue</strong>!
+          </p>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button id="cutoffRevealBtn" onclick="revealAndContinueCutoff()" class="px-6 py-3.5 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal &amp; Continue Playing
+            </button>
+            <button onclick="nextCutoffTrack()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
+              Next Verse →
+            </button>
+          </div>
         </div>
-        <input id="teamAName" value="Team 1" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40 mb-2" />
+
+        <!-- SHARED REVEAL CARD -->
+        <div id="revealCard" class="hidden w-full max-w-md rounded-3xl bg-[#fffaf5] border-2 border-[#7B61FF]/25 p-5 flex items-center gap-4 text-left mt-6">
+          <img id="coverImg" src="" alt="Album cover" class="w-20 h-20 rounded-2xl object-cover bg-[#ece7f8] shrink-0" />
+          <div class="min-w-0">
+            <span id="eraBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-1"></span>
+            <h2 id="trackTitle" class="font-arabic text-xl font-extrabold truncate"></h2>
+            <p id="artistName" class="text-sm font-bold text-[#585070]"></p>
+          </div>
+        </div>
+
+        <audio id="player" preload="none"></audio>
+      </section>
+
+      <!-- Delightful Scoreboard (1 col) -->
+      <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-5">
         <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamAScore" class="inline-block text-4xl font-black text-[#FF5E62] tabular-nums">0</span>
-            <span id="teamADelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+          <div>
+            <h2 class="font-extrabold text-lg flex items-center gap-1.5">✨ Scoreboard</h2>
+            <p id="leaderBanner" class="text-[11px] font-extrabold text-[#7B61FF]">Tied — Game On!</p>
           </div>
-          <div class="flex gap-2">
-            <button id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#FF5E62]/20 font-extrabold text-xs hover:bg-rose-50 active:scale-95 transition">-100</button>
-            <button id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+          <button id="resetScoresBtn" class="text-xs font-bold text-[#FF5E62] hover:underline">Reset</button>
+        </div>
+
+        <!-- Team A -->
+        <div id="teamACard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#FF5E62]/30 shadow-sm transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E62] text-white">Team A</span>
+            <span id="teamACrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
+          </div>
+          <input id="teamAName" value="Team 1" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40 mb-2" />
+          <div class="flex items-center justify-between">
+            <div class="relative">
+              <span id="teamAScore" class="inline-block text-4xl font-black text-[#FF5E62] tabular-nums">0</span>
+              <span id="teamADelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+            </div>
+            <div class="flex gap-2">
+              <button id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#FF5E62]/20 font-extrabold text-xs hover:bg-rose-50 active:scale-95 transition">-100</button>
+              <button id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <!-- Team B -->
-      <div id="teamBCard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-2 border-[#7B61FF]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7B61FF] text-white">Team B</span>
-          <span id="teamBCrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
-        </div>
-        <input id="teamBName" value="Team 2" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 mb-2" />
-        <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamBScore" class="inline-block text-4xl font-black text-[#7B61FF] tabular-nums">0</span>
-            <span id="teamBDelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+        <!-- Team B -->
+        <div id="teamBCard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-2 border-[#7B61FF]/30 shadow-sm transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7B61FF] text-white">Team B</span>
+            <span id="teamBCrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
           </div>
-          <div class="flex gap-2">
-            <button id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#7B61FF]/20 font-extrabold text-xs hover:bg-purple-50 active:scale-95 transition">-100</button>
-            <button id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+          <input id="teamBName" value="Team 2" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 mb-2" />
+          <div class="flex items-center justify-between">
+            <div class="relative">
+              <span id="teamBScore" class="inline-block text-4xl font-black text-[#7B61FF] tabular-nums">0</span>
+              <span id="teamBDelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+            </div>
+            <div class="flex gap-2">
+              <button id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#7B61FF]/20 font-extrabold text-xs hover:bg-purple-50 active:scale-95 transition">-100</button>
+              <button id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+            </div>
           </div>
         </div>
-      </div>
 
-      <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
-        Each <strong>New Set</strong> draws 12 fresh songs you haven't heard yet.
-      </p>
-    </aside>
+        <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
+          Each <strong>New Set</strong> draws 12 fresh songs you haven't heard yet.
+        </p>
+      </aside>
 
-  </main>
+    </main>
+  </div>
 
   <script>
-    // Full 144-song pool
     const SEED_QUERIES = [
       { q: "Amr Diab Tamally Maak", tag: "Amr Diab" },
       { q: "Amr Diab Nour El Ein", tag: "Amr Diab" },
@@ -292,146 +386,70 @@
       { q: "Amr Diab Mafeesh Menak", tag: "Amr Diab" },
       { q: "Amr Diab Ya Ana Ya La", tag: "Amr Diab" },
       { q: "Amr Diab Baba", tag: "Amr Diab" },
-      { q: "Amr Diab Khatfouni", tag: "Amr Diab" },
       { q: "Tamer Hosny Ya Bint El Eh", tag: "2000s Pop" },
-      { q: "Tamer Hosny Enya Bthbha", tag: "2000s Pop" },
-      { q: "Tamer Hosny Qorbak Lya", tag: "2000s Pop" },
       { q: "Tamer Hosny Kol Mara", tag: "2000s Pop" },
       { q: "Tamer Hosny Aktar Wahed", tag: "2000s Pop" },
+      { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
+      { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
       { q: "Sherine Ah Ya Leil", tag: "2000s Pop" },
       { q: "Sherine Sabry Ala Bali", tag: "Egyptian Pop" },
       { q: "Sherine Sabry Garh Tany", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
-      { q: "Mohamed Hamaki Bahebak Kol Yom Aktar", tag: "2000s Pop" },
-      { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
-      { q: "Elissa Ayshalak", tag: "Pop Classics" },
-      { q: "Elissa Bastanak", tag: "2000s Pop" },
-      { q: "Elissa Kermalak", tag: "2000s Pop" },
-      { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
-      { q: "Hisham Abbas Habibi Dah", tag: "2000s Pop" },
-      { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Habibi Ya", tag: "2000s Pop" },
-      { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
-      { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
-      { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
-      { q: "Mostafa Amar Lela", tag: "2000s Pop" },
-      { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
-      { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
       { q: "Sherine Sabry Mashaar", tag: "2010s Hit" },
       { q: "Sherine Hobbo Ganna", tag: "2010s Hit" },
       { q: "Sherine El Kadabeen", tag: "2010s Hit" },
       { q: "Sherine El Watar El Hassas", tag: "2010s Hit" },
+      { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
+      { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
       { q: "Mohamed Hamaki Ma Balash", tag: "2010s Hit" },
-      { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
-      { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
+      { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
+      { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
+      { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
       { q: "Nancy Ajram Ma Tegi Hena", tag: "2010s Hit" },
-      { q: "Nancy Ajram Fi Hagat", tag: "2010s Hit" },
+      { q: "Elissa Ayshalak", tag: "Pop Classics" },
+      { q: "Elissa Bastanak", tag: "2000s Pop" },
+      { q: "Elissa Kermalak", tag: "2000s Pop" },
+      { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
+      { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
+      { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
+      { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
+      { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
+      { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
+      { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
+      { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
+      { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
+      { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
+      { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
       { q: "Ramy Sabry Agmal Layaly", tag: "2010s Hit" },
       { q: "Ramy Sabry Hayaty Msh Tamam", tag: "2010s Hit" },
       { q: "Cairokee El Sekka Shemal", tag: "2010s Hit" },
-      { q: "Cairokee El Keif Tarek El Sheikh", tag: "2010s Hit" },
-      { q: "Ahmed Sheba Ah Law Le3bt Ya Zahr", tag: "2010s Hit" },
-      { q: "Moustafa Hagag Ya Mna3na3", tag: "2010s Hit" },
-      { q: "Mohamed Ramadan Ensay", tag: "2010s Hit" },
-      { q: "Hassan El Shafei Mayestahlushi", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
       { q: "Wegz El Bakht", tag: "2020s Hit" },
       { q: "Muslim Etnaset", tag: "2020s Hit" },
-      { q: "Elissa Saad Lamjarred Min Awel Dekika", tag: "2020s Hit" },
-      { q: "El Ghazala Ray2a Karim Mahmoud Abdelaziz", tag: "2020s Hit" },
-      { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
       { q: "Ahmed Saad Aleky Eyoun", tag: "2020s Hit" },
-      { q: "Ahmed Saad Makassarat", tag: "2020s Hit" },
       { q: "Tamer Ashour Hayegyly Mogo", tag: "2020s Hit" },
       { q: "Tamer Ashour Yah", tag: "2020s Hit" },
-      { q: "Tamer Hosny Lena Maad", tag: "2020s Hit" },
-      { q: "Tamer Hosny Maleket Gamal El Kon", tag: "2020s Hit" },
-      { q: "Toulait El Hob Gany", tag: "2020s Hit" },
-      { q: "Saint Levant Marwan Moussa Kalamantina", tag: "2020s Hit" },
-      { q: "Sherine Batmanna Ansak", tag: "2020s Hit" },
       { q: "Bahaa Sultan Sahby Ya Sahby", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Bent El Geran", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Oud El Batal", tag: "2020s Hit" },
-      { q: "Mahmoud El Esseily Habiby Wenta Ganby", tag: "2020s Hit" },
       { q: "Umm Kulthum Enta Omri", tag: "Umm Kulthum", strictArtist: true },
       { q: "Umm Kulthum Alf Leila Wa Leila", tag: "Umm Kulthum", strictArtist: true },
       { q: "Umm Kulthum Sirat El Hob", tag: "Umm Kulthum", strictArtist: true },
       { q: "Umm Kulthum Amal Hayati", tag: "Umm Kulthum", strictArtist: true },
       { q: "Umm Kulthum El Atlal", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Fakarouni", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Baed Annak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Lessa Faker", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Hagartak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Darit El Ayam", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Carole Samaha Khallik Behalak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ettala Fia", tag: "Arabic Pop" },
-      { q: "Carole Samaha Aoul Ansak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Esma'ny", tag: "Arabic Pop" },
-      { q: "Carole Samaha Yama Layaly", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ghali Aliya", tag: "Arabic Pop" },
-      { q: "Carole Samaha Adwaa El Shohra", tag: "Arabic Pop" },
-      { q: "Carole Samaha Shokran", tag: "Arabic Pop" },
-      { q: "Carole Samaha Marwan Khoury Ya Rab", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Qesset Hob", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Albi Mal", tag: "Arabic Pop" },
-      { q: "Ramy Ayach El Nas El Ray2a", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ya Msahar Aine", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Majnoun", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Baghanilha W Badokilha", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ghmorni Ta'ich", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Tal El Sahar", tag: "Arabic Pop" },
       { q: "Wael Kfoury Law Hobna Ghalta", tag: "Arabic Pop" },
-      { q: "Wael Kfoury Omri Kello", tag: "Arabic Pop" },
-      { q: "Wael Kfoury El Bent El Awiye", tag: "Arabic Pop" },
       { q: "Ragheb Alama Albi Esha'ha", tag: "Arabic Pop" },
-      { q: "Ragheb Alama Nasini El Donia", tag: "Arabic Pop" },
-      { q: "Ragheb Alama El Hob El Kebeer", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Wani Mareq Mareet", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Bahibak W Bghar", tag: "Arabic Pop" },
       { q: "Kadim Al Sahir Zidini Ishqan", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Qooli Uhibbuka", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Ana Wa Laila", tag: "Arabic Classics" },
-      { q: "Marwan Khoury Kol El Qasayed", tag: "Arabic Pop" },
-      { q: "Marwan Khoury Akber Anani", tag: "Arabic Pop" },
-      { q: "Myriam Fares Ana Wel Shough", tag: "Arabic Pop" },
-      { q: "Myriam Fares Mosh Ananeya", tag: "Arabic Pop" },
-      { q: "Fares Karam El Tannoura", tag: "Arabic Pop" },
-      { q: "Najwa Karam Maloun Abou El Eshq", tag: "Arabic Pop" },
-      { q: "Assala Aktar", tag: "Arabic Pop" },
       { q: "Assala Bent Akaber", tag: "Arabic Pop" },
-      { q: "Assala Shakhsiya Anida", tag: "Arabic Pop" },
-      { q: "Assala Ghalbati", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi El Layali", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi Daloona", tag: "Arabic Pop" },
-      { q: "Yara Sodfa", tag: "Arabic Pop" },
-      { q: "Joseph Attieh La Trouhi", tag: "Arabic Pop" },
       { q: "Saad Lamjarred Lm3allem", tag: "Arabic Pop" },
-      { q: "Zouhair Bahaoui Decapotable", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Ya Ghayeb", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Law Ala Albi", tag: "Arabic Pop" },
-      { q: "Abeer Nehme Bala Ma Nhess", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Foq", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Seta El Sobh", tag: "Arabic Pop" },
       { q: "Majida El Roumi Kalemat", tag: "Arabic Classics" }
     ];
 
-    // Bank of Arabic song lyric challenges with hints
     const LYRICS_POOL = [
-      { tag: "عمرو دياب", snippet: "لسه على حالي... ولا نسيت هواك... لسه بنده عليك... _____ ___ _______", answer: "وعمري ما بنساك", year: "2000", writer: "أيمن بهجت قمر" },
-      { tag: "تامر حسني", snippet: "أنا كل ما أسرح فيها... عينيا يدمعوا عليها... ألاقي روحي بلمس إيديها... _____ ___ ______ __", answer: "وأنا بعيد بحس أنا بيها", year: "2010", writer: "سلامه علي" },
-      { tag: "شيرين عبد الوهاب", snippet: "كده يا قلبي يا حتة مني... كل حاجة حلوة فيّ ماتت _____ ___", answer: "وياك خلاص", year: "2018", writer: "أمير طعيمة" },
-      { tag: "نانسي عجرم", snippet: "يا طبطب يا دلع... قالي أقولك إيه... لو زعلتك مرة... _____ ________", answer: "لازم تصالحني", year: "2006", writer: "أيمن بهجت قمر" },
-      { tag: "محمد حماقي", snippet: "أحلى حاجة فيكي... إن روحك حلوة بتطمن... _____ _____ _____ ____", answer: "ضحكتك دي هي اللي بتجنن", year: "2010", writer: "أمير طعيمة" },
-      { tag: "حسين الجسمي", snippet: "لقيت الطبطبة... ولما لقيتك طمن قلبي... _____ ____________", answer: "معاك الأيام بقت أحلى", year: "2020", writer: "برق الحرف" },
-      { tag: "ويجز", snippet: "عفاريت الإسفلت... في عيونهم شوفته... _____ ______", answer: "بطل وسند", year: "2021", writer: "ويجز" },
-      { tag: "حمزة نمرة", snippet: "يا راجعين بقوة... تشدوا في الوتد... _____ ____ _____ _____ _________", answer: "مفيش حد مرتاح في دنيته دي حد", year: "2020", writer: "حازم ويفي" },
-      { tag: "رامي صبري", snippet: "حياتي مش تمام... وبفكر في اللي فات... ______ ____ _____ _____ ____", answer: "وبسمع كلام... بيموتني كل لحظة", year: "2019", writer: "أحمد علي موسى" },
-      { tag: "أحمد سعد", answer: "دي حاجة تانية دي", snippet: "إيه اليوم الحلو ده... والناس الحلوة دي... _____ ____ ____ ___", year: "2022", writer: "أحمد سعد" }
+      { tag: "عمرو دياب", snippet: "لسه على حالي... ولا نسيت هواك... لسه بنده عليك... _____ ___ _______", answer: "وعمري ما بنساك", year: "2000", writer: "أيمن بهجت قمر", query: "Amr Diab Tamally Maak" },
+      { tag: "نانسي عجرم", snippet: "يا طبطب يا دلع... قالي أقولك إيه... لو زعلتك مرة... _____ ________", answer: "لازم تصالحني", year: "2006", writer: "أيمن بهجت قمر", query: "Nancy Ajram Ya Tabtab" },
+      { tag: "محمد حماقي", snippet: "أحلى حاجة فيكي... إن روحك حلوة بتطمن... _____ _____ _____ ____", answer: "ضحكتك دي هي اللي بتجنن", year: "2010", writer: "أمير طعيمة", query: "Mohamed Hamaki Ahla Haga Feeky" },
+      { tag: "شيرين عبدالوهاب", snippet: "كده يا قلبي يا حتة مني... كل حاجة حلوة فيّ ماتت _____ ___", answer: "وياك خلاص", year: "2018", writer: "أمير طعيمة", query: "Sherine Keda Ya Albi" },
+      { tag: "حسين الجسمي", snippet: "لقيت الطبطبة... ولما لقيتك طمن قلبي... _____ ____________", answer: "معاك الأيام بقت أحلى", year: "2020", writer: "أيمن بهجت قمر", query: "Hussain Al Jassmi Bel Bont El3areedh" },
+      { tag: "أحمد سعد", snippet: "إيه اليوم الحلو ده... والناس الحلوة دي... _____ ____ ____ ___", answer: "دي حاجة تانية دي", year: "2022", writer: "منة القيعي", query: "Ahmed Saad El Youm El Helw Dah" },
+      { tag: "حمزة نمرة", snippet: "داري يا قلبي مهما كان... _____ ___ ___ ____", answer: "هيجي يوم ونرتاح", year: "2018", writer: "محمود فاروق", query: "Hamza Namira Dari Ya Alby" },
+      { tag: "تامر عاشور", snippet: "هيجيلي موجوع دموعه في عينه... _____ ____ ____", answer: "تعبان ومخنوق", year: "2024", writer: "عليم", query: "Tamer Ashour Hayegyly Mogo" }
     ];
 
     const SET_SIZE = 12;
@@ -443,43 +461,109 @@
     const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
     const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
 
-    let gameMode = "blind"; // "blind" | "lyrics"
+    let selectedStartMode = "blind";
+    let gameMode = "blind"; // "blind" | "lyrics" | "cutoff"
     let cueZone = "intro";
     let unusedPool = [];
     let deck = [];
     let index = 0;
     let scores = { A: 0, B: 0 };
     let blindTimeout = null;
+    let cutoffTimeout = null;
+    let cutoffPauseAt = 12;
     let timerInterval = null;
     let lyricsTimerInterval = null;
     let lyricsTimeLeft = 30;
     let revealed = false;
     let extendStage = 0;
     let currentPointValue = 100;
-
-    // State tracking for hints in lyrics mode
     let currentLyricIndex = 0;
-    let lyricRevealedState = false;
 
     const player = document.getElementById("player");
     const revealCard = document.getElementById("revealCard");
     const extendBtn = document.getElementById("extendBtn");
 
+    // Start Screen selection
+    document.querySelectorAll(".start-mode-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedStartMode = card.dataset.startMode;
+        document.querySelectorAll(".start-mode-card").forEach(c => {
+          const active = c.dataset.startMode === selectedStartMode;
+          c.className = active
+            ? "start-mode-card p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between"
+            : "start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#7B61FF]/40 transition flex flex-col justify-between";
+        });
+      });
+    });
+
+    window.launchGameFromStart = () => {
+      const a = document.getElementById("startTeamA").value.trim() || "Team 1";
+      const b = document.getElementById("startTeamB").value.trim() || "Team 2";
+      document.getElementById("teamAName").value = a;
+      document.getElementById("teamBName").value = b;
+
+      document.getElementById("startScreen").classList.add("hidden");
+      const shell = document.getElementById("gameShell");
+      shell.classList.remove("hidden");
+      shell.classList.add("flex");
+
+      syncLeaderboardUI();
+      switchGameMode(selectedStartMode);
+      if (!deck.length) buildDeck();
+    };
+
+    window.backToStartScreen = () => {
+      stopAll();
+      document.getElementById("gameShell").classList.add("hidden");
+      document.getElementById("gameShell").classList.remove("flex");
+      document.getElementById("startScreen").classList.remove("hidden");
+    };
+
+    function stopAll() {
+      clearTimeout(blindTimeout);
+      clearTimeout(cutoffTimeout);
+      clearInterval(timerInterval);
+      clearInterval(lyricsTimerInterval);
+      player.pause();
+      document.getElementById("orbRing").classList.add("hidden");
+      document.getElementById("cutoffRing").classList.add("hidden");
+    }
+
+    window.switchGameMode = (mode) => {
+      gameMode = mode;
+      stopAll();
+      revealCard.classList.add("hidden");
+
+      const btns = {
+        blind: document.getElementById("modeBlindBtn"),
+        lyrics: document.getElementById("modeLyricsBtn"),
+        cutoff: document.getElementById("modeCutoffBtn")
+      };
+      Object.keys(btns).forEach(k => {
+        btns[k].className = k === mode
+          ? "px-3 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition"
+          : "px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
+      });
+
+      document.getElementById("viewBlind").classList.toggle("hidden", mode !== "blind");
+      document.getElementById("viewLyrics").classList.toggle("hidden", mode !== "lyrics");
+      document.getElementById("viewCutoff").classList.toggle("hidden", mode !== "cutoff");
+
+      if (mode === "blind" && deck.length) loadCurrentTrack();
+      if (mode === "lyrics") loadLyricsQuestion();
+      if (mode === "cutoff" && deck.length) loadCutoffTrack();
+    };
+
     function computeCueStart(stageIdx) {
       const dur = Number.isFinite(player.duration) && player.duration > 12 ? player.duration : 30;
-      if (stageIdx === 0) {
-        return cueZone === "intro" ? 0 : Math.max(8, Math.floor(dur * 0.42));
-      }
-      if (stageIdx === 1) {
-        return cueZone === "intro" ? 8 : Math.max(12, Math.floor(dur * 0.56));
-      }
+      if (stageIdx === 0) return cueZone === "intro" ? 0 : Math.max(8, Math.floor(dur * 0.42));
+      if (stageIdx === 1) return cueZone === "intro" ? 8 : Math.max(12, Math.floor(dur * 0.56));
       return Math.max(14, Math.min(dur - 6, Math.floor(dur * 0.74)));
     }
 
     function syncStageUI() {
       const stage = EXTEND_STAGES[extendStage];
       currentPointValue = stage.points;
-
       const badge = document.getElementById("pointBadge");
       badge.textContent = `Current Track Value: ${stage.points} pts`;
       badge.className = stage.points === 100
@@ -490,24 +574,12 @@
 
       extendBtn.textContent = stage.nextBtn;
       extendBtn.disabled = revealed || extendStage >= EXTEND_STAGES.length - 1;
-
-      if (!revealed) {
-        document.getElementById("playLabel").textContent = stage.label;
-      }
+      if (!revealed) document.getElementById("playLabel").textContent = stage.label;
 
       document.getElementById("teamAPlusBtn").textContent = `+${stage.points}`;
       document.getElementById("teamAMinusBtn").textContent = `-${stage.points}`;
       document.getElementById("teamBPlusBtn").textContent = `+${stage.points}`;
       document.getElementById("teamBMinusBtn").textContent = `-${stage.points}`;
-    }
-
-    function syncZoneButtons() {
-      document.querySelectorAll(".zone-btn").forEach(btn => {
-        const active = btn.dataset.zone === cueZone;
-        btn.className = active
-          ? "zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition"
-          : "zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition";
-      });
     }
 
     function syncLeaderboardUI() {
@@ -537,38 +609,6 @@
       }
     }
 
-    function switchGameMode(mode) {
-      gameMode = mode;
-      stopMusicAndLyricsTimer();
-
-      const blindBtn = document.getElementById("modeBlindBtn");
-      const lyricsBtn = document.getElementById("modeLyricsBtn");
-
-      if (mode === "blind") {
-        blindBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewBlind").classList.remove("hidden");
-        document.getElementById("viewLyrics").classList.add("hidden");
-        if (deck.length > 0) loadCurrentTrack();
-      } else {
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        blindBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewLyrics").classList.remove("hidden");
-        document.getElementById("viewBlind").classList.add("hidden");
-        loadLyricsQuestion();
-      }
-    }
-
-    function stopMusicAndLyricsTimer() {
-      clearTimeout(blindTimeout);
-      clearInterval(timerInterval);
-      clearInterval(lyricsTimerInterval);
-      player.pause();
-      document.getElementById("orbRing").classList.add("hidden");
-    }
-
     function shuffle(arr) {
       const copy = [...arr];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -580,23 +620,17 @@
 
     function isCleanHit(hit, item) {
       if (!hit || !hit.previewUrl) return false;
-      const title = (hit.trackName || "").toLowerCase();
-      const artist = (hit.artistName || "").toLowerCase();
-      const album = (hit.collectionName || "").toLowerCase();
-      const combined = `${title} ${artist} ${album}`;
-
+      const combined = `${hit.trackName || ""} ${hit.artistName || ""} ${hit.collectionName || ""}`.toLowerCase();
       if (BANNED_WORDS.some(w => combined.includes(w))) return false;
+      const artist = (hit.artistName || "").toLowerCase();
       if (artist.includes("george wassouf") || artist.includes("جورج وسوف")) return false;
-      if (item.strictArtist) {
-        return UMM_NAMES.some(name => artist.includes(name));
-      }
+      if (item.strictArtist) return UMM_NAMES.some(n => artist.includes(n));
       return true;
     }
 
     async function fetchTrack(item) {
       try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`;
-        const res = await fetch(url);
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`);
         const data = await res.json();
         const hit = (data.results || []).find(r => isCleanHit(r, item));
         if (!hit) return null;
@@ -612,118 +646,37 @@
       }
     }
 
-    // ==========================================
-    // MODE 2 LOGIC: LYRICS CHALLENGE
-    // ==========================================
-    function loadLyricsQuestion() {
-      revealed = false;
-      lyricRevealedState = false;
-      revealCard.classList.add("hidden");
-      document.getElementById("blurContainer").classList.add("hidden");
-      document.getElementById("artworkHintImg").classList.remove("revealed");
-
-      document.getElementById("hintYearLabel").textContent = "Show";
-      document.getElementById("hintWriterLabel").textContent = "Show";
-
-      const item = LYRICS_POOL[currentLyricIndex];
-      document.getElementById("lyricsTag").textContent = item.tag;
-      document.getElementById("lyricsSnippet").textContent = item.snippet;
-
-      // Reset timer
-      lyricsTimeLeft = 30;
-      document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-      clearInterval(lyricsTimerInterval);
-      lyricsTimerInterval = setInterval(() => {
-        lyricsTimeLeft -= 1;
-        document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-        if (lyricsTimeLeft <= 0) {
-          clearInterval(lyricsTimerInterval);
-          document.getElementById("lyricsTimer").textContent = "Time's up!";
-        }
-      }, 1000);
-    }
-
-    function revealLyricHint(type) {
-      const item = LYRICS_POOL[currentLyricIndex];
-      if (type === "year") {
-        document.getElementById("hintYearLabel").textContent = item.year;
-      } else if (type === "writer") {
-        document.getElementById("hintWriterLabel").textContent = item.writer;
-      } else if (type === "artwork") {
-        document.getElementById("hintVisualBox").classList.add("hidden");
-        document.getElementById("blurContainer").classList.remove("hidden");
-        document.getElementById("artworkHintImg").src = item.blurCover || "";
-        setTimeout(() => document.getElementById("artworkHintImg").classList.add("revealed"), 50);
-      }
-    }
-
-    function checkLyricAnswer(isCorrect) {
-      clearInterval(lyricsTimerInterval);
-      if (isCorrect) {
-        adjustScore("A", 100);
-        showFullLyricsRevealed();
-      } else {
-        nextLyricsQuestion();
-      }
-    }
-
-    function showFullLyricsRevealed() {
-      revealed = true;
-      const item = LYRICS_POOL[currentLyricIndex];
-      document.getElementById("eraBadge").textContent = item.tag;
-      document.getElementById("trackTitle").textContent = `${item.tag} - Answer Revealed`;
-      document.getElementById("artistName").textContent = `Lyrics: ${item.answer} | Writer: ${item.writer}`;
-      revealCard.classList.remove("hidden");
-    }
-
-    function nextLyricsQuestion() {
-      currentLyricIndex = (currentLyricIndex + 1) % LYRICS_POOL.length;
-      loadLyricsQuestion();
-    }
-
-    // ==========================================
-    // MODE 1 LOGIC: BLIND MUSIC TRIVIA
-    // ==========================================
     async function buildDeck() {
-      stopMusicAndLyricsTimer();
+      stopAll();
       revealed = false;
       extendStage = 0;
       syncStageUI();
       revealCard.classList.add("hidden");
-      document.getElementById("deckCounter").textContent = "Loading new set...";
-      document.getElementById("statusText").textContent = "Fetching fresh mystery tracks...";
+      document.getElementById("deckCounter").textContent = "Loading set...";
 
-      if (unusedPool.length < SET_SIZE) {
-        unusedPool = shuffle(SEED_QUERIES);
-      }
-
-      const freshDeck = [];
+      if (unusedPool.length < SET_SIZE) unusedPool = shuffle(SEED_QUERIES);
+      const fresh = [];
       let safety = 0;
-      while (freshDeck.length < SET_SIZE && unusedPool.length > 0 && safety < 4) {
+      while (fresh.length < SET_SIZE && unusedPool.length > 0 && safety < 4) {
         safety++;
-        const batch = unusedPool.splice(0, SET_SIZE - freshDeck.length + 2);
-        const results = await Promise.all(batch.map(fetchTrack));
-        results.filter(Boolean).forEach(track => {
-          if (freshDeck.length < SET_SIZE) freshDeck.push(track);
-        });
+        const batch = unusedPool.splice(0, SET_SIZE - fresh.length + 2);
+        const res = await Promise.all(batch.map(fetchTrack));
+        res.filter(Boolean).forEach(t => { if (fresh.length < SET_SIZE) fresh.push(t); });
       }
-
-      deck = freshDeck;
+      deck = fresh;
       index = 0;
-
       document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
+        `Fresh tracks remaining: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
 
-      if (!deck.length) {
-        document.getElementById("deckCounter").textContent = "No tracks";
-        document.getElementById("statusText").textContent = "Could not load previews right now. Try New Set of Questions.";
-        return;
+      if (deck.length) {
+        if (gameMode === "blind") loadCurrentTrack();
+        if (gameMode === "cutoff") loadCutoffTrack();
       }
-      loadCurrentTrack();
     }
 
+    // ---------- Mode 1: Blind Music ----------
     function loadCurrentTrack() {
-      stopMusicAndLyricsTimer();
+      stopAll();
       revealed = false;
       extendStage = 0;
       syncStageUI();
@@ -731,12 +684,8 @@
       const current = deck[index];
       player.src = current.previewUrl;
       document.getElementById("deckCounter").textContent = `Track ${index + 1} / ${deck.length}`;
-      document.getElementById("statusText").innerHTML = 'Restricted to <strong>Intro</strong> or <strong>Mid Instrumental</strong> cues. Tap <strong>Cue 8s</strong>.';
+      document.getElementById("statusText").innerHTML = 'Restricted to <strong>Intro</strong> or <strong>Mid Instrumental</strong> cues. Reveal jumps to the famous part!';
       document.getElementById("playIcon").textContent = "▶";
-      resetTimerBar();
-    }
-
-    function resetTimerBar() {
       document.getElementById("timerReadout").textContent = "15s";
       document.getElementById("timerBar").style.width = "100%";
     }
@@ -746,61 +695,45 @@
       clearTimeout(blindTimeout);
       const stage = EXTEND_STAGES[stageIdx];
       const startSec = computeCueStart(stageIdx);
-
-      const startPlayback = () => {
+      const go = () => {
         try { player.currentTime = startSec; } catch {}
         player.play().catch(() => {});
         document.getElementById("orbRing").classList.remove("hidden");
         document.getElementById("playIcon").textContent = "⏸";
-        document.getElementById("statusText").textContent =
-          `Playing ${stage.modeName} (~${Math.round(startSec)}s) — worth ${stage.points} pts!`;
-
+        document.getElementById("statusText").textContent = `Playing ${stage.modeName} (~${Math.round(startSec)}s) — worth ${stage.points} pts!`;
         blindTimeout = setTimeout(() => {
           player.pause();
           document.getElementById("orbRing").classList.add("hidden");
           document.getElementById("playIcon").textContent = "▶";
-          document.getElementById("statusText").textContent =
-            `Cue ended (${stage.points} pts). Extend, start timer, or reveal!`;
+          document.getElementById("statusText").textContent = `Cue ended (${stage.points} pts). Extend, start timer, or reveal!`;
         }, stage.durationMs);
       };
-
-      if (player.readyState >= 1) {
-        startPlayback();
-      } else {
-        player.addEventListener("loadedmetadata", startPlayback, { once: true });
-        player.load();
-      }
+      if (player.readyState >= 1) go();
+      else { player.addEventListener("loadedmetadata", go, { once: true }); player.load(); }
     }
 
     document.querySelectorAll(".zone-btn").forEach(btn => {
       btn.addEventListener("click", () => {
         cueZone = btn.dataset.zone;
-        syncZoneButtons();
-        if (gameMode === "blind" && !revealed && deck.length) {
-          playCueAtStage(extendStage);
-        }
+        document.querySelectorAll(".zone-btn").forEach(b => {
+          b.className = b.dataset.zone === cueZone
+            ? "zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition"
+            : "zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition";
+        });
+        if (gameMode === "blind" && !revealed && deck.length) playCueAtStage(extendStage);
       });
     });
 
     document.getElementById("playClipBtn").addEventListener("click", () => {
       if (!deck.length) return;
-      if (!player.paused) {
-        stopMusicAndLyricsTimer();
-        document.getElementById("playIcon").textContent = "▶";
-        return;
-      }
-      if (revealed) {
-        player.play().catch(() => {});
-        document.getElementById("orbRing").classList.remove("hidden");
-        document.getElementById("playIcon").textContent = "⏸";
-        return;
-      }
+      if (!player.paused) { stopAll(); document.getElementById("playIcon").textContent = "▶"; return; }
+      if (revealed) { player.play().catch(() => {}); document.getElementById("orbRing").classList.remove("hidden"); document.getElementById("playIcon").textContent = "⏸"; return; }
       playCueAtStage(extendStage);
     });
 
     extendBtn.addEventListener("click", () => {
       if (!deck.length || revealed || extendStage >= EXTEND_STAGES.length - 1) return;
-      extendStage += 1;
+      extendStage++;
       syncStageUI();
       playCueAtStage(extendStage);
     });
@@ -808,8 +741,6 @@
     document.getElementById("startTimerBtn").addEventListener("click", () => {
       clearInterval(timerInterval);
       let left = 15;
-      document.getElementById("timerReadout").textContent = "15s";
-      document.getElementById("timerBar").style.width = "100%";
       timerInterval = setInterval(() => {
         left -= 0.2;
         if (left <= 0) {
@@ -834,11 +765,18 @@
       document.getElementById("artistName").textContent = current.artist;
       document.getElementById("coverImg").src = current.cover;
       revealCard.classList.remove("hidden");
-      player.currentTime = 0;
-      player.play().catch(() => {});
-      document.getElementById("orbRing").classList.remove("hidden");
-      document.getElementById("playIcon").textContent = "⏸";
-      document.getElementById("playLabel").textContent = "Full Clip";
+
+      // Jump to the famous/chorus region of the 30s preview
+      const jump = () => {
+        const dur = Number.isFinite(player.duration) && player.duration > 15 ? player.duration : 30;
+        try { player.currentTime = Math.min(dur - 8, 12); } catch {}
+        player.play().catch(() => {});
+        document.getElementById("orbRing").classList.remove("hidden");
+        document.getElementById("playIcon").textContent = "⏸";
+        document.getElementById("playLabel").textContent = "Famous Part";
+      };
+      if (player.readyState >= 1) jump();
+      else { player.addEventListener("loadedmetadata", jump, { once: true }); player.load(); }
     });
 
     document.getElementById("nextBtn").addEventListener("click", () => {
@@ -849,1900 +787,165 @@
 
     document.getElementById("burnBtn").addEventListener("click", async () => {
       if (!deck.length) return;
-      stopMusicAndLyricsTimer();
+      stopAll();
       deck.splice(index, 1);
-
       if (unusedPool.length > 0) {
-        const replacement = unusedPool.splice(0, 1)[0];
-        const track = await fetchTrack(replacement);
-        if (track) deck.splice(index, 0, track);
+        const t = await fetchTrack(unusedPool.splice(0, 1)[0]);
+        if (t) deck.splice(index, 0, t);
       }
-
-      if (!deck.length) {
-        buildDeck();
-        return;
-      }
-
+      if (!deck.length) { buildDeck(); return; }
       if (index >= deck.length) index = 0;
-      document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
       loadCurrentTrack();
     });
 
-    document.getElementById("reshuffleBtn").addEventListener("click", () => {
-      if (gameMode === "blind") {
-        buildDeck();
-      } else {
-        currentLyricIndex = 0;
-        loadLyricsQuestion();
-      }
-    });
-
-    window.adjustScore = (team, delta) => {
-      scores[team] += delta;
-      const scoreEl = document.getElementById(`team${team}Score`);
-      const deltaEl = document.getElementById(`team${team}Delta`);
-
-      scoreEl.textContent = scores[team];
-      scoreEl.classList.remove("score-pop");
-      void scoreEl.offsetWidth;
-      scoreEl.classList.add("score-pop");
-
-      deltaEl.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
-      deltaEl.className = `absolute -top-2 -right-10 text-sm font-black delta-float ${
-        delta >= 0 ? "text-emerald-600" : "text-rose-600"
-      }`;
-      setTimeout(() => deltaEl.classList.add("hidden"), 950);
-
-      syncLeaderboardUI();
-    };
-
-    document.getElementById("teamAName").addEventListener("input", syncLeaderboardUI);
-    document.getElementById("teamBName").addEventListener("input", syncLeaderboardUI);
-
-    document.getElementById("resetScoresBtn").addEventListener("click", () => {
-      scores = { A: 0, B: 0 };
-      document.getElementById("teamAScore").textContent = "0";
-      document.getElementById("teamBScore").textContent = "0";
-      syncLeaderboardUI();
-    });
-
-    syncZoneButtons();
-    syncLeaderboardUI();
-    buildDeck();
-    loadLyricsQuestion();
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blind Music Trivia — Saafan's Game night</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(255, 94, 98, 0.18), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(123, 97, 255, 0.2), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(255, 184, 0, 0.18), transparent 44%),
-        #fffaf5;
-    }
-    .font-arabic { font-family: 'Cairo', sans-serif; }
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.24); opacity: 0; }
-      100% { transform: scale(1.24); opacity: 0; }
-    }
-    @keyframes scorePop {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.22) rotate(-1.5deg); }
-      70% { transform: scale(0.95) rotate(1deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-    @keyframes deltaFloat {
-      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
-      20% { opacity: 1; transform: translateY(-4px) scale(1.08); }
-      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
-    }
-    .ring-anim { animation: pulseRing 1.8s infinite; }
-    .score-pop { animation: scorePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .delta-float { animation: deltaFloat 0.95s ease-out forwards; }
-    .blurred-img {
-      filter: blur(12px) grayscale(40%);
-      transition: filter 0.5s ease;
-    }
-    .blurred-img.revealed {
-      filter: blur(0px) grayscale(0%);
-    }
-  </style>
-</head>
-<body class="min-h-screen text-[#2240] flex flex-col">
-
-  <!-- Header -->
-  <header class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-        <span>Blind <span class="text-[#FF5E62]">Music Trivia</span></span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF]">Pro</span>
-      </h1>
-      <p class="font-arabic text-xs font-bold text-[#585070]">تحدي الأغاني — وضعين للمنافسة</p>
-    </div>
-    <div class="flex items-center gap-2 text-xs font-bold">
-      <!-- Game Mode Switcher -->
-      <div class="inline-flex rounded-full bg-[#f1eef9] p-1 border border-[#282240]/10">
-        <button id="modeBlindBtn" onclick="switchGameMode('blind')" class="px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition">
-          1. Blind Music
-        </button>
-        <button id="modeLyricsBtn" onclick="switchGameMode('lyrics')" class="px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
-          2. Complete Lyrics
-        </button>
-      </div>
-
-      <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
-        Loading set...
-      </span>
-      <button id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
-        New Set
-      </button>
-    </div>
-  </header>
-
-  <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-
-    <!-- Main Stage (2 cols) -->
-    <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
-
-      <!-- ==============================================
-           MODE 1: BLIND MUSIC TRIVIA VIEW
-           ============================================== -->
-      <div id="viewBlind" class="w-full flex flex-col items-center">
-        <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
-          <span id="pointBadge" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
-            Current Track Value: 100 pts
-          </span>
-          <div class="inline-flex rounded-full bg-[#f5f2fc] p-1 border border-[#282240]/10 text-xs font-extrabold">
-            <button data-zone="intro" class="zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition">Intro Music</button>
-            <button data-zone="mid" class="zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition">Mid Instrumental</button>
-          </div>
-        </div>
-
-        <div class="relative my-3 flex items-center justify-center">
-          <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
-          <button id="playClipBtn"
-            class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
-            <span id="playIcon" class="text-3xl">▶</span>
-            <span id="playLabel" class="text-xs tracking-wide uppercase">Cue 8s</span>
-          </button>
-        </div>
-
-        <p id="statusText" class="text-sm font-semibold text-[#585070] mb-4">
-          Restricted to intro/mid music cues to avoid song titles. Tap <strong>Cue 8s</strong> to listen.
-        </p>
-
-        <!-- 15s Timer Bar -->
-        <div class="w-full max-w-md mb-6">
-          <div class="flex justify-between text-xs font-extrabold text-[#585070] mb-1.5">
-            <span>BUZZER TIMER</span>
-            <span id="timerReadout">15s</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden">
-            <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] transition-all duration-200"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3 mb-6">
-          <button id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
-            +5s Mid Cue (50 pts)
-          </button>
-          <button id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Start 15s Timer
-          </button>
-          <button id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
-            Reveal Answer & Full Clip
-          </button>
-          <button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
-            Burn Track (Skip)
-          </button>
-          <button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Next Track →
-          </button>
-        </div>
-      </div>
-
-      <!-- ==============================================
-           MODE 2: COMPLETE THE LYRICS VIEW
-           ============================================== -->
-      <div id="viewLyrics" class="hidden w-full flex flex-col items-center">
-        <div class="w-full flex items-center justify-between gap-3 mb-4">
-          <span class="px-4 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold tracking-wide uppercase">
-            Lyrics Challenge • أكمّل الجملة
-          </span>
-          <span id="lyricsTimer" class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold font-mono">
-            30s Remaining
-          </span>
-        </div>
-
-        <!-- Lyrics Prompt Card -->
-        <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/30 p-6 sm:p-8 mb-6 text-center shadow-lg">
-          <span id="lyricsTag" class="text-xs font-extrabold text-[#7B61FF] uppercase block mb-1"></span>
-          <h2 id="lyricsSnippet" class="font-arabic text-2xl sm:text-3xl font-black text-[#282240] leading-relaxed my-3" dir="rtl"></h2>
-          <p class="text-xs text-[#585070] font-medium">أكمل كلمات السطر التالي بناءً على الأغنية الأصلية</p>
-        </div>
-
-        <!-- Interactive Hints Area -->
-        <div class="w-full max-w-lg bg-white rounded-2xl border border-[#282240]/10 p-4 mb-6 shadow-sm">
-          <p class="text-[11px] font-bold text-[#585070] uppercase tracking-wider mb-3 text-left">💡 Hint Helpers (Optional)</p>
-          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-left">
-            <button id="hintYearBtn" onclick="revealLyricHint('year')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>📅 سنة الإصدار</span>
-              <span id="hintYearLabel" class="opacity-70">Show</span>
-            </button>
-            <button id="hintWriterBtn" onclick="revealLyricHint('writer')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>✍️ كاتب/ملحن</span>
-              <span id="hintWriterLabel" class="opacity-70">Show</span>
-            </button>
-            <div id="hintVisualBox" class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mt-1">
-              <span class="flex items-center gap-2">
-                <span class="text-base">🖼️</span>
-                <span class="text-[#585070]">Blured Artwork</span>
-              </span>
-              <button id="hintArtworkBtn" onclick="revealLyricHint('artwork')" class="px-3 py-1 rounded-lg bg-amber-400 text-[#282240] font-bold text-xs hover:brightness-105 transition">
-                Unblur Cover
-              </button>
-            </div>
-          </div>
-          <div id="blurContainer" class="mt-4 flex justify-center hidden">
-            <img id="artworkHintImg" src="" alt="Artwork hint" class="w-36 h-36 rounded-2xl object-cover blurred-img border shadow" />
-          </div>
-        </div>
-
-        <!-- Answer & Reveal Controls -->
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button onclick="checkLyricAnswer(true)" class="px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow hover:bg-emerald-600 transition">
-            عرفنا التكملة! (Correct)
-          </button>
-          <button id="showFullLyricsBtn" onclick="showFullLyricsRevealed()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
-            Reveal Answer & Song
-          </button>
-          <button onclick="nextLyricsQuestion()" class="px-5 py-3.5 rounded-2xl bg-slate-100 text-[#585070] font-extrabold text-sm hover:bg-slate-200 transition">
-            Skip →
-          </button>
-        </div>
-      </div>
-
-      <!-- ==============================================
-           SHARED REVEAL & PLAYER CARD (Shown on Reveal)
-           ============================================== -->
-      <div id="revealCard" class="hidden w-full max-w-md rounded-3xl bg-[#fffaf5] border-2 border-[#7B61FF]/25 p-5 flex items-center gap-4 text-left mt-6">
-        <img id="coverImg" src="" alt="Album cover" class="w-20 h-20 rounded-2xl object-cover bg-[#ece7f8] shrink-0" />
-        <div class="min-w-0">
-          <span id="eraBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-1"></span>
-          <h2 id="trackTitle" class="font-arabic text-xl font-extrabold truncate"></h2>
-          <p id="artistName" class="text-sm font-bold text-[#585070] truncate"></p>
-        </div>
-      </div>
-
-      <audio id="player" preload="none"></audio>
-    </section>
-
-    <!-- Delightful Scoreboard (1 col) -->
-    <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="font-extrabold text-lg flex items-center gap-1.5">✨ Scoreboard</h2>
-          <p id="leaderBanner" class="text-[11px] font-extrabold text-[#7B61FF]">Tied — Game On!</p>
-        </div>
-        <button id="resetScoresBtn" class="text-xs font-bold text-[#FF5E62] hover:underline">Reset</button>
-      </div>
-
-      <!-- Team A -->
-      <div id="teamACard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#FF5E62]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E62] text-white">Team A</span>
-          <span id="teamACrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
-        </div>
-        <input id="teamAName" value="Team 1" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40 mb-2" />
-        <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamAScore" class="inline-block text-4xl font-black text-[#FF5E62] tabular-nums">0</span>
-            <span id="teamADelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
-          </div>
-          <div class="flex gap-2">
-            <button id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#FF5E62]/20 font-extrabold text-xs hover:bg-rose-50 active:scale-95 transition">-100</button>
-            <button id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Team B -->
-      <div id="teamBCard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-2 border-[#7B61FF]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7B61FF] text-white">Team B</span>
-          <span id="teamBCrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
-        </div>
-        <input id="teamBName" value="Team 2" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 mb-2" />
-        <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamBScore" class="inline-block text-4xl font-black text-[#7B61FF] tabular-nums">0</span>
-            <span id="teamBDelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
-          </div>
-          <div class="flex gap-2">
-            <button id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#7B61FF]/20 font-extrabold text-xs hover:bg-purple-50 active:scale-95 transition">-100</button>
-            <button id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
-          </div>
-        </div>
-      </div>
-
-      <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
-        Each <strong>New Set</strong> draws 12 fresh songs you haven't heard yet.
-      </p>
-    </aside>
-
-  </main>
-
-  <script>
-    // Full 144-song pool
-    const SEED_QUERIES = [
-      { q: "Amr Diab Tamally Maak", tag: "Amr Diab" },
-      { q: "Amr Diab Nour El Ein", tag: "Amr Diab" },
-      { q: "Amr Diab Wein Ayamo", tag: "Amr Diab" },
-      { q: "Amr Diab Awedony", tag: "Amr Diab" },
-      { q: "Amr Diab Ragaeen", tag: "Amr Diab" },
-      { q: "Amr Diab Amarain", tag: "Amr Diab" },
-      { q: "Amr Diab El Alem Allah", tag: "Amr Diab" },
-      { q: "Amr Diab Lealy Nahary", tag: "Amr Diab" },
-      { q: "Amr Diab Wala Ala Baloh", tag: "Amr Diab" },
-      { q: "Amr Diab We Malo", tag: "Amr Diab" },
-      { q: "Amr Diab Khalik Maaya", tag: "Amr Diab" },
-      { q: "Amr Diab Wayah", tag: "Amr Diab" },
-      { q: "Amr Diab Baed El Layali", tag: "Amr Diab" },
-      { q: "Amr Diab Matkhafish", tag: "Amr Diab" },
-      { q: "Amr Diab Neqoul Eih", tag: "Amr Diab" },
-      { q: "Amr Diab El Leila", tag: "Amr Diab" },
-      { q: "Amr Diab Mafeesh Menak", tag: "Amr Diab" },
-      { q: "Amr Diab Ya Ana Ya La", tag: "Amr Diab" },
-      { q: "Amr Diab Baba", tag: "Amr Diab" },
-      { q: "Amr Diab Khatfouni", tag: "Amr Diab" },
-      { q: "Tamer Hosny Ya Bint El Eh", tag: "2000s Pop" },
-      { q: "Tamer Hosny Enya Bthbha", tag: "2000s Pop" },
-      { q: "Tamer Hosny Qorbak Lya", tag: "2000s Pop" },
-      { q: "Tamer Hosny Kol Mara", tag: "2000s Pop" },
-      { q: "Tamer Hosny Aktar Wahed", tag: "2000s Pop" },
-      { q: "Sherine Ah Ya Leil", tag: "2000s Pop" },
-      { q: "Sherine Sabry Ala Bali", tag: "Egyptian Pop" },
-      { q: "Sherine Sabry Garh Tany", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
-      { q: "Mohamed Hamaki Bahebak Kol Yom Aktar", tag: "2000s Pop" },
-      { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
-      { q: "Elissa Ayshalak", tag: "Pop Classics" },
-      { q: "Elissa Bastanak", tag: "2000s Pop" },
-      { q: "Elissa Kermalak", tag: "2000s Pop" },
-      { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
-      { q: "Hisham Abbas Habibi Dah", tag: "2000s Pop" },
-      { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Habibi Ya", tag: "2000s Pop" },
-      { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
-      { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
-      { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
-      { q: "Mostafa Amar Lela", tag: "2000s Pop" },
-      { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
-      { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
-      { q: "Sherine Sabry Mashaar", tag: "2010s Hit" },
-      { q: "Sherine Hobbo Ganna", tag: "2010s Hit" },
-      { q: "Sherine El Kadabeen", tag: "2010s Hit" },
-      { q: "Sherine El Watar El Hassas", tag: "2010s Hit" },
-      { q: "Mohamed Hamaki Ma Balash", tag: "2010s Hit" },
-      { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
-      { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
-      { q: "Nancy Ajram Ma Tegi Hena", tag: "2010s Hit" },
-      { q: "Nancy Ajram Fi Hagat", tag: "2010s Hit" },
-      { q: "Ramy Sabry Agmal Layaly", tag: "2010s Hit" },
-      { q: "Ramy Sabry Hayaty Msh Tamam", tag: "2010s Hit" },
-      { q: "Cairokee El Sekka Shemal", tag: "2010s Hit" },
-      { q: "Cairokee El Keif Tarek El Sheikh", tag: "2010s Hit" },
-      { q: "Ahmed Sheba Ah Law Le3bt Ya Zahr", tag: "2010s Hit" },
-      { q: "Moustafa Hagag Ya Mna3na3", tag: "2010s Hit" },
-      { q: "Mohamed Ramadan Ensay", tag: "2010s Hit" },
-      { q: "Hassan El Shafei Mayestahlushi", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
-      { q: "Wegz El Bakht", tag: "2020s Hit" },
-      { q: "Muslim Etnaset", tag: "2020s Hit" },
-      { q: "Elissa Saad Lamjarred Min Awel Dekika", tag: "2020s Hit" },
-      { q: "El Ghazala Ray2a Karim Mahmoud Abdelaziz", tag: "2020s Hit" },
-      { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
-      { q: "Ahmed Saad Aleky Eyoun", tag: "2020s Hit" },
-      { q: "Ahmed Saad Makassarat", tag: "2020s Hit" },
-      { q: "Tamer Ashour Hayegyly Mogo", tag: "2020s Hit" },
-      { q: "Tamer Ashour Yah", tag: "2020s Hit" },
-      { q: "Tamer Hosny Lena Maad", tag: "2020s Hit" },
-      { q: "Tamer Hosny Maleket Gamal El Kon", tag: "2020s Hit" },
-      { q: "Toulait El Hob Gany", tag: "2020s Hit" },
-      { q: "Saint Levant Marwan Moussa Kalamantina", tag: "2020s Hit" },
-      { q: "Sherine Batmanna Ansak", tag: "2020s Hit" },
-      { q: "Bahaa Sultan Sahby Ya Sahby", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Bent El Geran", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Oud El Batal", tag: "2020s Hit" },
-      { q: "Mahmoud El Esseily Habiby Wenta Ganby", tag: "2020s Hit" },
-      { q: "Umm Kulthum Enta Omri", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Alf Leila Wa Leila", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Sirat El Hob", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Amal Hayati", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum El Atlal", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Fakarouni", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Baed Annak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Lessa Faker", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Hagartak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Darit El Ayam", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Carole Samaha Khallik Behalak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ettala Fia", tag: "Arabic Pop" },
-      { q: "Carole Samaha Aoul Ansak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Esma'ny", tag: "Arabic Pop" },
-      { q: "Carole Samaha Yama Layaly", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ghali Aliya", tag: "Arabic Pop" },
-      { q: "Carole Samaha Adwaa El Shohra", tag: "Arabic Pop" },
-      { q: "Carole Samaha Shokran", tag: "Arabic Pop" },
-      { q: "Carole Samaha Marwan Khoury Ya Rab", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Qesset Hob", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Albi Mal", tag: "Arabic Pop" },
-      { q: "Ramy Ayach El Nas El Ray2a", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ya Msahar Aine", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Majnoun", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Baghanilha W Badokilha", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ghmorni Ta'ich", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Tal El Sahar", tag: "Arabic Pop" },
-      { q: "Wael Kfoury Law Hobna Ghalta", tag: "Arabic Pop" },
-      { q: "Wael Kfoury Omri Kello", tag: "Arabic Pop" },
-      { q: "Wael Kfoury El Bent El Awiye", tag: "Arabic Pop" },
-      { q: "Ragheb Alama Albi Esha'ha", tag: "Arabic Pop" },
-      { q: "Ragheb Alama Nasini El Donia", tag: "Arabic Pop" },
-      { q: "Ragheb Alama El Hob El Kebeer", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Wani Mareq Mareet", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Bahibak W Bghar", tag: "Arabic Pop" },
-      { q: "Kadim Al Sahir Zidini Ishqan", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Qooli Uhibbuka", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Ana Wa Laila", tag: "Arabic Classics" },
-      { q: "Marwan Khoury Kol El Qasayed", tag: "Arabic Pop" },
-      { q: "Marwan Khoury Akber Anani", tag: "Arabic Pop" },
-      { q: "Myriam Fares Ana Wel Shough", tag: "Arabic Pop" },
-      { q: "Myriam Fares Mosh Ananeya", tag: "Arabic Pop" },
-      { q: "Fares Karam El Tannoura", tag: "Arabic Pop" },
-      { q: "Najwa Karam Maloun Abou El Eshq", tag: "Arabic Pop" },
-      { q: "Assala Aktar", tag: "Arabic Pop" },
-      { q: "Assala Bent Akaber", tag: "Arabic Pop" },
-      { q: "Assala Shakhsiya Anida", tag: "Arabic Pop" },
-      { q: "Assala Ghalbati", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi El Layali", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi Daloona", tag: "Arabic Pop" },
-      { q: "Yara Sodfa", tag: "Arabic Pop" },
-      { q: "Joseph Attieh La Trouhi", tag: "Arabic Pop" },
-      { q: "Saad Lamjarred Lm3allem", tag: "Arabic Pop" },
-      { q: "Zouhair Bahaoui Decapotable", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Ya Ghayeb", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Law Ala Albi", tag: "Arabic Pop" },
-      { q: "Abeer Nehme Bala Ma Nhess", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Foq", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Seta El Sobh", tag: "Arabic Pop" },
-      { q: "Majida El Roumi Kalemat", tag: "Arabic Classics" }
-    ];
-
-    // Bank of Arabic song lyric challenges with hints
-    const LYRICS_POOL = [
-      { tag: "عمرو دياب", snippet: "لسه على حالي... ولا نسيت هواك... لسه بنده عليك... _____ ___ _______", answer: "وعمري ما بنساك", year: "2000", writer: "أيمن بهجت قمر" },
-      { tag: "تامر حسني", snippet: "أنا كل ما أسرح فيها... عينيا يدمعوا عليها... ألاقي روحي بلمس إيديها... _____ ___ ______ __", answer: "وأنا بعيد بحس أنا بيها", year: "2010", writer: "سلامه علي" },
-      { tag: "شيرين عبد الوهاب", snippet: "كده يا قلبي يا حتة مني... كل حاجة حلوة فيّ ماتت _____ ___", answer: "وياك خلاص", year: "2018", writer: "أمير طعيمة" },
-      { tag: "نانسي عجرم", snippet: "يا طبطب يا دلع... قالي أقولك إيه... لو زعلتك مرة... _____ ________", answer: "لازم تصالحني", year: "2006", writer: "أيمن بهجت قمر" },
-      { tag: "محمد حماقي", snippet: "أحلى حاجة فيكي... إن روحك حلوة بتطمن... _____ _____ _____ ____", answer: "ضحكتك دي هي اللي بتجنن", year: "2010", writer: "أمير طعيمة" },
-      { tag: "حسين الجسمي", snippet: "لقيت الطبطبة... ولما لقيتك طمن قلبي... _____ ____________", answer: "معاك الأيام بقت أحلى", year: "2020", writer: "برق الحرف" },
-      { tag: "ويجز", snippet: "عفاريت الإسفلت... في عيونهم شوفته... _____ ______", answer: "بطل وسند", year: "2021", writer: "ويجز" },
-      { tag: "حمزة نمرة", snippet: "يا راجعين بقوة... تشدوا في الوتد... _____ ____ _____ _____ _________", answer: "مفيش حد مرتاح في دنيته دي حد", year: "2020", writer: "حازم ويفي" },
-      { tag: "رامي صبري", snippet: "حياتي مش تمام... وبفكر في اللي فات... ______ ____ _____ _____ ____", answer: "وبسمع كلام... بيموتني كل لحظة", year: "2019", writer: "أحمد علي موسى" },
-      { tag: "أحمد سعد", answer: "دي حاجة تانية دي", snippet: "إيه اليوم الحلو ده... والناس الحلوة دي... _____ ____ ____ ___", year: "2022", writer: "أحمد سعد" }
-    ];
-
-    const SET_SIZE = 12;
-    const EXTEND_STAGES = [
-      { points: 100, durationMs: 8000, label: "Cue 8s", nextBtn: "+5s Mid Cue (50 pts)", modeName: "intro/mid cue" },
-      { points: 50, durationMs: 5000, label: "Cue +5s", nextBtn: "Worst Case: Deep Cut (25 pts)", modeName: "extended cue" },
-      { points: 25, durationMs: 5000, label: "Deep Cut", nextBtn: "Max Cues Used", modeName: "deep-cut music" }
-    ];
-    const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
-    const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
-
-    let gameMode = "blind"; // "blind" | "lyrics"
-    let cueZone = "intro";
-    let unusedPool = [];
-    let deck = [];
-    let index = 0;
-    let scores = { A: 0, B: 0 };
-    let blindTimeout = null;
-    let timerInterval = null;
-    let lyricsTimerInterval = null;
-    let lyricsTimeLeft = 30;
-    let revealed = false;
-    let extendStage = 0;
-    let currentPointValue = 100;
-
-    // State tracking for hints in lyrics mode
-    let currentLyricIndex = 0;
-    let lyricRevealedState = false;
-
-    const player = document.getElementById("player");
-    const revealCard = document.getElementById("revealCard");
-    const extendBtn = document.getElementById("extendBtn");
-
-    function computeCueStart(stageIdx) {
-      const dur = Number.isFinite(player.duration) && player.duration > 12 ? player.duration : 30;
-      if (stageIdx === 0) {
-        return cueZone === "intro" ? 0 : Math.max(8, Math.floor(dur * 0.42));
-      }
-      if (stageIdx === 1) {
-        return cueZone === "intro" ? 8 : Math.max(12, Math.floor(dur * 0.56));
-      }
-      return Math.max(14, Math.min(dur - 6, Math.floor(dur * 0.74)));
-    }
-
-    function syncStageUI() {
-      const stage = EXTEND_STAGES[extendStage];
-      currentPointValue = stage.points;
-
-      const badge = document.getElementById("pointBadge");
-      badge.textContent = `Current Track Value: ${stage.points} pts`;
-      badge.className = stage.points === 100
-        ? "px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase"
-        : stage.points === 50
-          ? "px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tracking-wide uppercase"
-          : "px-4 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold tracking-wide uppercase";
-
-      extendBtn.textContent = stage.nextBtn;
-      extendBtn.disabled = revealed || extendStage >= EXTEND_STAGES.length - 1;
-
-      if (!revealed) {
-        document.getElementById("playLabel").textContent = stage.label;
-      }
-
-      document.getElementById("teamAPlusBtn").textContent = `+${stage.points}`;
-      document.getElementById("teamAMinusBtn").textContent = `-${stage.points}`;
-      document.getElementById("teamBPlusBtn").textContent = `+${stage.points}`;
-      document.getElementById("teamBMinusBtn").textContent = `-${stage.points}`;
-    }
-
-    function syncZoneButtons() {
-      document.querySelectorAll(".zone-btn").forEach(btn => {
-        const active = btn.dataset.zone === cueZone;
-        btn.className = active
-          ? "zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition"
-          : "zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition";
-      });
-    }
-
-    function syncLeaderboardUI() {
-      const aCard = document.getElementById("teamACard");
-      const bCard = document.getElementById("teamBCard");
-      const aCrown = document.getElementById("teamACrown");
-      const bCrown = document.getElementById("teamBCrown");
-      const banner = document.getElementById("leaderBanner");
-      const aName = document.getElementById("teamAName").value.trim() || "Team 1";
-      const bName = document.getElementById("teamBName").value.trim() || "Team 2";
-
-      aCrown.classList.add("hidden");
-      bCrown.classList.add("hidden");
-      aCard.classList.remove("ring-4", "ring-amber-300");
-      bCard.classList.remove("ring-4", "ring-amber-300");
-
-      if (scores.A > scores.B) {
-        aCrown.classList.remove("hidden");
-        aCard.classList.add("ring-4", "ring-amber-300");
-        banner.textContent = `👑 ${aName} leads by ${scores.A - scores.B}`;
-      } else if (scores.B > scores.A) {
-        bCrown.classList.remove("hidden");
-        bCard.classList.add("ring-4", "ring-amber-300");
-        banner.textContent = `👑 ${bName} leads by ${scores.B - scores.A}`;
-      } else {
-        banner.textContent = "Tied — Game On!";
-      }
-    }
-
-    function switchGameMode(mode) {
-      gameMode = mode;
-      stopMusicAndLyricsTimer();
-
-      const blindBtn = document.getElementById("modeBlindBtn");
-      const lyricsBtn = document.getElementById("modeLyricsBtn");
-
-      if (mode === "blind") {
-        blindBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewBlind").classList.remove("hidden");
-        document.getElementById("viewLyrics").classList.add("hidden");
-        if (deck.length > 0) loadCurrentTrack();
-      } else {
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        blindBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewLyrics").classList.remove("hidden");
-        document.getElementById("viewBlind").classList.add("hidden");
-        loadLyricsQuestion();
-      }
-    }
-
-    function stopMusicAndLyricsTimer() {
-      clearTimeout(blindTimeout);
-      clearInterval(timerInterval);
-      clearInterval(lyricsTimerInterval);
-      player.pause();
-      document.getElementById("orbRing").classList.add("hidden");
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function isCleanHit(hit, item) {
-      if (!hit || !hit.previewUrl) return false;
-      const title = (hit.trackName || "").toLowerCase();
-      const artist = (hit.artistName || "").toLowerCase();
-      const album = (hit.collectionName || "").toLowerCase();
-      const combined = `${title} ${artist} ${album}`;
-
-      if (BANNED_WORDS.some(w => combined.includes(w))) return false;
-      if (artist.includes("george wassouf") || artist.includes("جورج وسوف")) return false;
-      if (item.strictArtist) {
-        return UMM_NAMES.some(name => artist.includes(name));
-      }
-      return true;
-    }
-
-    async function fetchTrack(item) {
-      try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const hit = (data.results || []).find(r => isCleanHit(r, item));
-        if (!hit) return null;
-        return {
-          title: hit.trackName,
-          artist: hit.artistName,
-          cover: (hit.artworkUrl100 || "").replace("100x100", "300x300"),
-          previewUrl: hit.previewUrl,
-          tag: item.tag
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    // ==========================================
-    // MODE 2 LOGIC: LYRICS CHALLENGE
-    // ==========================================
-    function loadLyricsQuestion() {
+    // ---------- Mode 2: Complete Lyrics ----------
+    async function loadLyricsQuestion() {
+      stopAll();
       revealed = false;
-      lyricRevealedState = false;
       revealCard.classList.add("hidden");
       document.getElementById("blurContainer").classList.add("hidden");
+      document.getElementById("hintVisualBox").classList.remove("hidden");
       document.getElementById("artworkHintImg").classList.remove("revealed");
-
       document.getElementById("hintYearLabel").textContent = "Show";
       document.getElementById("hintWriterLabel").textContent = "Show";
 
       const item = LYRICS_POOL[currentLyricIndex];
+      document.getElementById("deckCounter").textContent = `Lyric ${currentLyricIndex + 1} / ${LYRICS_POOL.length}`;
       document.getElementById("lyricsTag").textContent = item.tag;
       document.getElementById("lyricsSnippet").textContent = item.snippet;
 
-      // Reset timer
+      if (!item.blurCover && item.query) {
+        const fetched = await fetchTrack({ q: item.query, tag: item.tag });
+        if (fetched) item.blurCover = fetched.cover;
+      }
+
       lyricsTimeLeft = 30;
       document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-      clearInterval(lyricsTimerInterval);
       lyricsTimerInterval = setInterval(() => {
-        lyricsTimeLeft -= 1;
-        document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-        if (lyricsTimeLeft <= 0) {
-          clearInterval(lyricsTimerInterval);
-          document.getElementById("lyricsTimer").textContent = "Time's up!";
-        }
+        lyricsTimeLeft--;
+        document.getElementById("lyricsTimer").textContent = lyricsTimeLeft > 0 ? `${lyricsTimeLeft}s Remaining` : "Time's up!";
+        if (lyricsTimeLeft <= 0) clearInterval(lyricsTimerInterval);
       }, 1000);
     }
 
-    function revealLyricHint(type) {
+    window.revealLyricHint = (type) => {
       const item = LYRICS_POOL[currentLyricIndex];
-      if (type === "year") {
-        document.getElementById("hintYearLabel").textContent = item.year;
-      } else if (type === "writer") {
-        document.getElementById("hintWriterLabel").textContent = item.writer;
-      } else if (type === "artwork") {
+      if (type === "year") document.getElementById("hintYearLabel").textContent = item.year;
+      if (type === "writer") document.getElementById("hintWriterLabel").textContent = item.writer;
+      if (type === "artwork") {
         document.getElementById("hintVisualBox").classList.add("hidden");
         document.getElementById("blurContainer").classList.remove("hidden");
-        document.getElementById("artworkHintImg").src = item.blurCover || "";
-        setTimeout(() => document.getElementById("artworkHintImg").classList.add("revealed"), 50);
+        const img = document.getElementById("artworkHintImg");
+        img.src = item.blurCover || "";
+        setTimeout(() => img.classList.add("revealed"), 80);
       }
-    }
+    };
 
-    function checkLyricAnswer(isCorrect) {
+    window.showFullLyricsRevealed = () => {
       clearInterval(lyricsTimerInterval);
-      if (isCorrect) {
-        adjustScore("A", 100);
-        showFullLyricsRevealed();
-      } else {
-        nextLyricsQuestion();
-      }
-    }
-
-    function showFullLyricsRevealed() {
-      revealed = true;
       const item = LYRICS_POOL[currentLyricIndex];
-      document.getElementById("eraBadge").textContent = item.tag;
-      document.getElementById("trackTitle").textContent = `${item.tag} - Answer Revealed`;
-      document.getElementById("artistName").textContent = `Lyrics: ${item.answer} | Writer: ${item.writer}`;
+      document.getElementById("eraBadge").textContent = `${item.tag} • ${item.year}`;
+      document.getElementById("trackTitle").textContent = item.answer;
+      document.getElementById("artistName").textContent = `Writer: ${item.writer}`;
+      document.getElementById("coverImg").src = item.blurCover || "";
       revealCard.classList.remove("hidden");
-    }
+    };
 
-    function nextLyricsQuestion() {
+    window.nextLyricsQuestion = () => {
       currentLyricIndex = (currentLyricIndex + 1) % LYRICS_POOL.length;
       loadLyricsQuestion();
-    }
+    };
 
-    // ==========================================
-    // MODE 1 LOGIC: BLIND MUSIC TRIVIA
-    // ==========================================
-    async function buildDeck() {
-      stopMusicAndLyricsTimer();
+    // ---------- Mode 3: Audio Verse Cutoff ----------
+    function loadCutoffTrack() {
+      stopAll();
       revealed = false;
-      extendStage = 0;
-      syncStageUI();
-      revealCard.classList.add("hidden");
-      document.getElementById("deckCounter").textContent = "Loading new set...";
-      document.getElementById("statusText").textContent = "Fetching fresh mystery tracks...";
-
-      if (unusedPool.length < SET_SIZE) {
-        unusedPool = shuffle(SEED_QUERIES);
-      }
-
-      const freshDeck = [];
-      let safety = 0;
-      while (freshDeck.length < SET_SIZE && unusedPool.length > 0 && safety < 4) {
-        safety++;
-        const batch = unusedPool.splice(0, SET_SIZE - freshDeck.length + 2);
-        const results = await Promise.all(batch.map(fetchTrack));
-        results.filter(Boolean).forEach(track => {
-          if (freshDeck.length < SET_SIZE) freshDeck.push(track);
-        });
-      }
-
-      deck = freshDeck;
-      index = 0;
-
-      document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
-
-      if (!deck.length) {
-        document.getElementById("deckCounter").textContent = "No tracks";
-        document.getElementById("statusText").textContent = "Could not load previews right now. Try New Set of Questions.";
-        return;
-      }
-      loadCurrentTrack();
-    }
-
-    function loadCurrentTrack() {
-      stopMusicAndLyricsTimer();
-      revealed = false;
-      extendStage = 0;
-      syncStageUI();
       revealCard.classList.add("hidden");
       const current = deck[index];
       player.src = current.previewUrl;
-      document.getElementById("deckCounter").textContent = `Track ${index + 1} / ${deck.length}`;
-      document.getElementById("statusText").innerHTML = 'Restricted to <strong>Intro</strong> or <strong>Mid Instrumental</strong> cues. Tap <strong>Cue 8s</strong>.';
-      document.getElementById("playIcon").textContent = "▶";
-      resetTimerBar();
+      cutoffPauseAt = 12;
+      document.getElementById("deckCounter").textContent = `Verse ${index + 1} / ${deck.length}`;
+      document.getElementById("cutoffIcon").textContent = "▶";
+      document.getElementById("cutoffLabel").textContent = "Play Verse";
+      document.getElementById("cutoffStatus").innerHTML = 'Plays a less-famous verse and cuts off mid-line. Guess the next words, then hit <strong>Reveal &amp; Continue</strong>!';
     }
 
-    function resetTimerBar() {
-      document.getElementById("timerReadout").textContent = "15s";
-      document.getElementById("timerBar").style.width = "100%";
-    }
-
-    function playCueAtStage(stageIdx) {
+    document.getElementById("playCutoffBtn").addEventListener("click", () => {
       if (!deck.length) return;
-      clearTimeout(blindTimeout);
-      const stage = EXTEND_STAGES[stageIdx];
-      const startSec = computeCueStart(stageIdx);
-
-      const startPlayback = () => {
-        try { player.currentTime = startSec; } catch {}
+      if (!player.paused) { stopAll(); document.getElementById("cutoffIcon").textContent = "▶"; return; }
+      const go = () => {
+        const dur = Number.isFinite(player.duration) && player.duration > 18 ? player.duration : 30;
+        const startAt = Math.max(4, Math.floor(dur * 0.18));
+        cutoffPauseAt = startAt + 6;
+        try { player.currentTime = startAt; } catch {}
         player.play().catch(() => {});
-        document.getElementById("orbRing").classList.remove("hidden");
-        document.getElementById("playIcon").textContent = "⏸";
-        document.getElementById("statusText").textContent =
-          `Playing ${stage.modeName} (~${Math.round(startSec)}s) — worth ${stage.points} pts!`;
-
-        blindTimeout = setTimeout(() => {
+        document.getElementById("cutoffRing").classList.remove("hidden");
+        document.getElementById("cutoffIcon").textContent = "⏸";
+        document.getElementById("cutoffStatus").textContent = "Listening to verse... get ready for the cutoff!";
+        cutoffTimeout = setTimeout(() => {
           player.pause();
-          document.getElementById("orbRing").classList.add("hidden");
-          document.getElementById("playIcon").textContent = "▶";
-          document.getElementById("statusText").textContent =
-            `Cue ended (${stage.points} pts). Extend, start timer, or reveal!`;
-        }, stage.durationMs);
+          document.getElementById("cutoffRing").classList.add("hidden");
+          document.getElementById("cutoffIcon").textContent = "▶";
+          document.getElementById("cutoffStatus").textContent = "CUTOFF! Finish the line, then hit Reveal & Continue Playing.";
+        }, 6000);
       };
-
-      if (player.readyState >= 1) {
-        startPlayback();
-      } else {
-        player.addEventListener("loadedmetadata", startPlayback, { once: true });
-        player.load();
-      }
-    }
-
-    document.querySelectorAll(".zone-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        cueZone = btn.dataset.zone;
-        syncZoneButtons();
-        if (gameMode === "blind" && !revealed && deck.length) {
-          playCueAtStage(extendStage);
-        }
-      });
+      if (player.readyState >= 1) go();
+      else { player.addEventListener("loadedmetadata", go, { once: true }); player.load(); }
     });
 
-    document.getElementById("playClipBtn").addEventListener("click", () => {
+    window.revealAndContinueCutoff = () => {
       if (!deck.length) return;
-      if (!player.paused) {
-        stopMusicAndLyricsTimer();
-        document.getElementById("playIcon").textContent = "▶";
-        return;
-      }
-      if (revealed) {
-        player.play().catch(() => {});
-        document.getElementById("orbRing").classList.remove("hidden");
-        document.getElementById("playIcon").textContent = "⏸";
-        return;
-      }
-      playCueAtStage(extendStage);
-    });
-
-    extendBtn.addEventListener("click", () => {
-      if (!deck.length || revealed || extendStage >= EXTEND_STAGES.length - 1) return;
-      extendStage += 1;
-      syncStageUI();
-      playCueAtStage(extendStage);
-    });
-
-    document.getElementById("startTimerBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      let left = 15;
-      document.getElementById("timerReadout").textContent = "15s";
-      document.getElementById("timerBar").style.width = "100%";
-      timerInterval = setInterval(() => {
-        left -= 0.2;
-        if (left <= 0) {
-          clearInterval(timerInterval);
-          document.getElementById("timerReadout").textContent = "0s";
-          document.getElementById("timerBar").style.width = "0%";
-          return;
-        }
-        document.getElementById("timerReadout").textContent = `${Math.ceil(left)}s`;
-        document.getElementById("timerBar").style.width = `${(left / 15) * 100}%`;
-      }, 200);
-    });
-
-    document.getElementById("revealBtn").addEventListener("click", () => {
-      if (!deck.length) return;
-      clearTimeout(blindTimeout);
+      clearTimeout(cutoffTimeout);
       revealed = true;
-      extendBtn.disabled = true;
       const current = deck[index];
       document.getElementById("eraBadge").textContent = current.tag;
       document.getElementById("trackTitle").textContent = current.title;
       document.getElementById("artistName").textContent = current.artist;
       document.getElementById("coverImg").src = current.cover;
       revealCard.classList.remove("hidden");
-      player.currentTime = 0;
-      player.play().catch(() => {});
-      document.getElementById("orbRing").classList.remove("hidden");
-      document.getElementById("playIcon").textContent = "⏸";
-      document.getElementById("playLabel").textContent = "Full Clip";
-    });
 
-    document.getElementById("nextBtn").addEventListener("click", () => {
+      try { player.currentTime = cutoffPauseAt; } catch {}
+      player.play().catch(() => {});
+      document.getElementById("cutoffRing").classList.remove("hidden");
+      document.getElementById("cutoffIcon").textContent = "⏸";
+      document.getElementById("cutoffLabel").textContent = "Continuing...";
+      document.getElementById("cutoffStatus").textContent = "Continuing from where it cut off!";
+    };
+
+    window.nextCutoffTrack = () => {
       if (!deck.length) return;
       index = (index + 1) % deck.length;
-      loadCurrentTrack();
-    });
+      loadCutoffTrack();
+    };
 
-    document.getElementById("burnBtn").addEventListener("click", async () => {
-      if (!deck.length) return;
-      stopMusicAndLyricsTimer();
-      deck.splice(index, 1);
-
-      if (unusedPool.length > 0) {
-        const replacement = unusedPool.splice(0, 1)[0];
-        const track = await fetchTrack(replacement);
-        if (track) deck.splice(index, 0, track);
-      }
-
-      if (!deck.length) {
-        buildDeck();
-        return;
-      }
-
-      if (index >= deck.length) index = 0;
-      document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
-      loadCurrentTrack();
-    });
-
+    // ---------- Shared Scoreboard ----------
     document.getElementById("reshuffleBtn").addEventListener("click", () => {
-      if (gameMode === "blind") {
-        buildDeck();
-      } else {
-        currentLyricIndex = 0;
-        loadLyricsQuestion();
-      }
+      if (gameMode === "lyrics") { currentLyricIndex = 0; loadLyricsQuestion(); }
+      else buildDeck();
     });
 
     window.adjustScore = (team, delta) => {
       scores[team] += delta;
       const scoreEl = document.getElementById(`team${team}Score`);
       const deltaEl = document.getElementById(`team${team}Delta`);
-
       scoreEl.textContent = scores[team];
       scoreEl.classList.remove("score-pop");
       void scoreEl.offsetWidth;
       scoreEl.classList.add("score-pop");
-
       deltaEl.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
-      deltaEl.className = `absolute -top-2 -right-10 text-sm font-black delta-float ${
-        delta >= 0 ? "text-emerald-600" : "text-rose-600"
-      }`;
+      deltaEl.className = `absolute -top-2 -right-10 text-sm font-black delta-float ${delta >= 0 ? "text-emerald-600" : "text-rose-600"}`;
       setTimeout(() => deltaEl.classList.add("hidden"), 950);
-
       syncLeaderboardUI();
     };
 
     document.getElementById("teamAName").addEventListener("input", syncLeaderboardUI);
     document.getElementById("teamBName").addEventListener("input", syncLeaderboardUI);
-
     document.getElementById("resetScoresBtn").addEventListener("click", () => {
       scores = { A: 0, B: 0 };
       document.getElementById("teamAScore").textContent = "0";
       document.getElementById("teamBScore").textContent = "0";
       syncLeaderboardUI();
     });
-
-    syncZoneButtons();
-    syncLeaderboardUI();
-    buildDeck();
-    loadLyricsQuestion();
-  </script>
-</body>
-</html>
-<!DOCTYPE html>
-<html lang="en" dir="ltr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Blind Music Trivia — Saafan's Game night</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
-  <style>
-    body {
-      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
-      background:
-        radial-gradient(circle at 12% 18%, rgba(255, 94, 98, 0.18), transparent 38%),
-        radial-gradient(circle at 88% 12%, rgba(123, 97, 255, 0.2), transparent 42%),
-        radial-gradient(circle at 50% 92%, rgba(255, 184, 0, 0.18), transparent 44%),
-        #fffaf5;
-    }
-    .font-arabic { font-family: 'Cairo', sans-serif; }
-    @keyframes pulseRing {
-      0% { transform: scale(0.95); opacity: 0.7; }
-      70% { transform: scale(1.24); opacity: 0; }
-      100% { transform: scale(1.24); opacity: 0; }
-    }
-    @keyframes scorePop {
-      0% { transform: scale(1); }
-      35% { transform: scale(1.22) rotate(-1.5deg); }
-      70% { transform: scale(0.95) rotate(1deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-    @keyframes deltaFloat {
-      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
-      20% { opacity: 1; transform: translateY(-4px) scale(1.08); }
-      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
-    }
-    .ring-anim { animation: pulseRing 1.8s infinite; }
-    .score-pop { animation: scorePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .delta-float { animation: deltaFloat 0.95s ease-out forwards; }
-    .blurred-img {
-      filter: blur(12px) grayscale(40%);
-      transition: filter 0.5s ease;
-    }
-    .blurred-img.revealed {
-      filter: blur(0px) grayscale(0%);
-    }
-  </style>
-</head>
-<body class="min-h-screen text-[#2240] flex flex-col">
-
-  <!-- Header -->
-  <header class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
-    <div>
-      <h1 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2">
-        <span>Blind <span class="text-[#FF5E62]">Music Trivia</span></span>
-        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF]">Pro</span>
-      </h1>
-      <p class="font-arabic text-xs font-bold text-[#585070]">تحدي الأغاني — وضعين للمنافسة</p>
-    </div>
-    <div class="flex items-center gap-2 text-xs font-bold">
-      <!-- Game Mode Switcher -->
-      <div class="inline-flex rounded-full bg-[#f1eef9] p-1 border border-[#282240]/10">
-        <button id="modeBlindBtn" onclick="switchGameMode('blind')" class="px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition">
-          1. Blind Music
-        </button>
-        <button id="modeLyricsBtn" onclick="switchGameMode('lyrics')" class="px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
-          2. Complete Lyrics
-        </button>
-      </div>
-
-      <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
-        Loading set...
-      </span>
-      <button id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
-        New Set
-      </button>
-    </div>
-  </header>
-
-  <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-
-    <!-- Main Stage (2 cols) -->
-    <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
-
-      <!-- ==============================================
-           MODE 1: BLIND MUSIC TRIVIA VIEW
-           ============================================== -->
-      <div id="viewBlind" class="w-full flex flex-col items-center">
-        <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
-          <span id="pointBadge" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
-            Current Track Value: 100 pts
-          </span>
-          <div class="inline-flex rounded-full bg-[#f5f2fc] p-1 border border-[#282240]/10 text-xs font-extrabold">
-            <button data-zone="intro" class="zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition">Intro Music</button>
-            <button data-zone="mid" class="zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition">Mid Instrumental</button>
-          </div>
-        </div>
-
-        <div class="relative my-3 flex items-center justify-center">
-          <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
-          <button id="playClipBtn"
-            class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
-            <span id="playIcon" class="text-3xl">▶</span>
-            <span id="playLabel" class="text-xs tracking-wide uppercase">Cue 8s</span>
-          </button>
-        </div>
-
-        <p id="statusText" class="text-sm font-semibold text-[#585070] mb-4">
-          Restricted to intro/mid music cues to avoid song titles. Tap <strong>Cue 8s</strong> to listen.
-        </p>
-
-        <!-- 15s Timer Bar -->
-        <div class="w-full max-w-md mb-6">
-          <div class="flex justify-between text-xs font-extrabold text-[#585070] mb-1.5">
-            <span>BUZZER TIMER</span>
-            <span id="timerReadout">15s</span>
-          </div>
-          <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden">
-            <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] transition-all duration-200"></div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap justify-center gap-3 mb-6">
-          <button id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
-            +5s Mid Cue (50 pts)
-          </button>
-          <button id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Start 15s Timer
-          </button>
-          <button id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
-            Reveal Answer & Full Clip
-          </button>
-          <button id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
-            Burn Track (Skip)
-          </button>
-          <button id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
-            Next Track →
-          </button>
-        </div>
-      </div>
-
-      <!-- ==============================================
-           MODE 2: COMPLETE THE LYRICS VIEW
-           ============================================== -->
-      <div id="viewLyrics" class="hidden w-full flex flex-col items-center">
-        <div class="w-full flex items-center justify-between gap-3 mb-4">
-          <span class="px-4 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold tracking-wide uppercase">
-            Lyrics Challenge • أكمّل الجملة
-          </span>
-          <span id="lyricsTimer" class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold font-mono">
-            30s Remaining
-          </span>
-        </div>
-
-        <!-- Lyrics Prompt Card -->
-        <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/30 p-6 sm:p-8 mb-6 text-center shadow-lg">
-          <span id="lyricsTag" class="text-xs font-extrabold text-[#7B61FF] uppercase block mb-1"></span>
-          <h2 id="lyricsSnippet" class="font-arabic text-2xl sm:text-3xl font-black text-[#282240] leading-relaxed my-3" dir="rtl"></h2>
-          <p class="text-xs text-[#585070] font-medium">أكمل كلمات السطر التالي بناءً على الأغنية الأصلية</p>
-        </div>
-
-        <!-- Interactive Hints Area -->
-        <div class="w-full max-w-lg bg-white rounded-2xl border border-[#282240]/10 p-4 mb-6 shadow-sm">
-          <p class="text-[11px] font-bold text-[#585070] uppercase tracking-wider mb-3 text-left">💡 Hint Helpers (Optional)</p>
-          <div class="grid grid-cols-2 gap-2 text-xs font-bold text-left">
-            <button id="hintYearBtn" onclick="revealLyricHint('year')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>📅 سنة الإصدار</span>
-              <span id="hintYearLabel" class="opacity-70">Show</span>
-            </button>
-            <button id="hintWriterBtn" onclick="revealLyricHint('writer')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition text-left flex items-center justify-between">
-              <span>✍️ كاتب/ملحن</span>
-              <span id="hintWriterLabel" class="opacity-70">Show</span>
-            </button>
-            <div id="hintVisualBox" class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mt-1">
-              <span class="flex items-center gap-2">
-                <span class="text-base">🖼️</span>
-                <span class="text-[#585070]">Blured Artwork</span>
-              </span>
-              <button id="hintArtworkBtn" onclick="revealLyricHint('artwork')" class="px-3 py-1 rounded-lg bg-amber-400 text-[#282240] font-bold text-xs hover:brightness-105 transition">
-                Unblur Cover
-              </button>
-            </div>
-          </div>
-          <div id="blurContainer" class="mt-4 flex justify-center hidden">
-            <img id="artworkHintImg" src="" alt="Artwork hint" class="w-36 h-36 rounded-2xl object-cover blurred-img border shadow" />
-          </div>
-        </div>
-
-        <!-- Answer & Reveal Controls -->
-        <div class="flex flex-wrap items-center justify-center gap-3">
-          <button onclick="checkLyricAnswer(true)" class="px-6 py-3.5 rounded-2xl bg-emerald-500 text-white font-extrabold text-sm shadow hover:bg-emerald-600 transition">
-            عرفنا التكملة! (Correct)
-          </button>
-          <button id="showFullLyricsBtn" onclick="showFullLyricsRevealed()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
-            Reveal Answer & Song
-          </button>
-          <button onclick="nextLyricsQuestion()" class="px-5 py-3.5 rounded-2xl bg-slate-100 text-[#585070] font-extrabold text-sm hover:bg-slate-200 transition">
-            Skip →
-          </button>
-        </div>
-      </div>
-
-      <!-- ==============================================
-           SHARED REVEAL & PLAYER CARD (Shown on Reveal)
-           ============================================== -->
-      <div id="revealCard" class="hidden w-full max-w-md rounded-3xl bg-[#fffaf5] border-2 border-[#7B61FF]/25 p-5 flex items-center gap-4 text-left mt-6">
-        <img id="coverImg" src="" alt="Album cover" class="w-20 h-20 rounded-2xl object-cover bg-[#ece7f8] shrink-0" />
-        <div class="min-w-0">
-          <span id="eraBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-1"></span>
-          <h2 id="trackTitle" class="font-arabic text-xl font-extrabold truncate"></h2>
-          <p id="artistName" class="text-sm font-bold text-[#585070] truncate"></p>
-        </div>
-      </div>
-
-      <audio id="player" preload="none"></audio>
-    </section>
-
-    <!-- Delightful Scoreboard (1 col) -->
-    <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-5">
-      <div class="flex items-center justify-between">
-        <div>
-          <h2 class="font-extrabold text-lg flex items-center gap-1.5">✨ Scoreboard</h2>
-          <p id="leaderBanner" class="text-[11px] font-extrabold text-[#7B61FF]">Tied — Game On!</p>
-        </div>
-        <button id="resetScoresBtn" class="text-xs font-bold text-[#FF5E62] hover:underline">Reset</button>
-      </div>
-
-      <!-- Team A -->
-      <div id="teamACard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#FF5E62]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E62] text-white">Team A</span>
-          <span id="teamACrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
-        </div>
-        <input id="teamAName" value="Team 1" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40 mb-2" />
-        <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamAScore" class="inline-block text-4xl font-black text-[#FF5E62] tabular-nums">0</span>
-            <span id="teamADelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
-          </div>
-          <div class="flex gap-2">
-            <button id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#FF5E62]/20 font-extrabold text-xs hover:bg-rose-50 active:scale-95 transition">-100</button>
-            <button id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Team B -->
-      <div id="teamBCard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-2 border-[#7B61FF]/30 shadow-sm transition-all">
-        <div class="flex items-center justify-between gap-2 mb-1">
-          <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7B61FF] text-white">Team B</span>
-          <span id="teamBCrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
-        </div>
-        <input id="teamBName" value="Team 2" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 mb-2" />
-        <div class="flex items-center justify-between">
-          <div class="relative">
-            <span id="teamBScore" class="inline-block text-4xl font-black text-[#7B61FF] tabular-nums">0</span>
-            <span id="teamBDelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
-          </div>
-          <div class="flex gap-2">
-            <button id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#7B61FF]/20 font-extrabold text-xs hover:bg-purple-50 active:scale-95 transition">-100</button>
-            <button id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
-          </div>
-        </div>
-      </div>
-
-      <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
-        Each <strong>New Set</strong> draws 12 fresh songs you haven't heard yet.
-      </p>
-    </aside>
-
-  </main>
-
-  <script>
-    // Full 144-song pool
-    const SEED_QUERIES = [
-      { q: "Amr Diab Tamally Maak", tag: "Amr Diab" },
-      { q: "Amr Diab Nour El Ein", tag: "Amr Diab" },
-      { q: "Amr Diab Wein Ayamo", tag: "Amr Diab" },
-      { q: "Amr Diab Awedony", tag: "Amr Diab" },
-      { q: "Amr Diab Ragaeen", tag: "Amr Diab" },
-      { q: "Amr Diab Amarain", tag: "Amr Diab" },
-      { q: "Amr Diab El Alem Allah", tag: "Amr Diab" },
-      { q: "Amr Diab Lealy Nahary", tag: "Amr Diab" },
-      { q: "Amr Diab Wala Ala Baloh", tag: "Amr Diab" },
-      { q: "Amr Diab We Malo", tag: "Amr Diab" },
-      { q: "Amr Diab Khalik Maaya", tag: "Amr Diab" },
-      { q: "Amr Diab Wayah", tag: "Amr Diab" },
-      { q: "Amr Diab Baed El Layali", tag: "Amr Diab" },
-      { q: "Amr Diab Matkhafish", tag: "Amr Diab" },
-      { q: "Amr Diab Neqoul Eih", tag: "Amr Diab" },
-      { q: "Amr Diab El Leila", tag: "Amr Diab" },
-      { q: "Amr Diab Mafeesh Menak", tag: "Amr Diab" },
-      { q: "Amr Diab Ya Ana Ya La", tag: "Amr Diab" },
-      { q: "Amr Diab Baba", tag: "Amr Diab" },
-      { q: "Amr Diab Khatfouni", tag: "Amr Diab" },
-      { q: "Tamer Hosny Ya Bint El Eh", tag: "2000s Pop" },
-      { q: "Tamer Hosny Enya Bthbha", tag: "2000s Pop" },
-      { q: "Tamer Hosny Qorbak Lya", tag: "2000s Pop" },
-      { q: "Tamer Hosny Kol Mara", tag: "2000s Pop" },
-      { q: "Tamer Hosny Aktar Wahed", tag: "2000s Pop" },
-      { q: "Sherine Ah Ya Leil", tag: "2000s Pop" },
-      { q: "Sherine Sabry Ala Bali", tag: "Egyptian Pop" },
-      { q: "Sherine Sabry Garh Tany", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Wahda Wahda", tag: "2000s Pop" },
-      { q: "Mohamed Hamaki Ahla Haga Feeky", tag: "Egyptian Pop" },
-      { q: "Mohamed Hamaki Bahebak Kol Yom Aktar", tag: "2000s Pop" },
-      { q: "Nancy Ajram Akhasmak Ah", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ya Tabtab", tag: "2000s Pop" },
-      { q: "Nancy Ajram Ah W Noss", tag: "2000s Pop" },
-      { q: "Elissa Ayshalak", tag: "Pop Classics" },
-      { q: "Elissa Bastanak", tag: "2000s Pop" },
-      { q: "Elissa Kermalak", tag: "2000s Pop" },
-      { q: "Hisham Abbas Nari Naren", tag: "2000s Pop" },
-      { q: "Hisham Abbas Habibi Dah", tag: "2000s Pop" },
-      { q: "Ihab Tawfik Allah Aleik Ya Sidi", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Kamanana", tag: "2000s Pop" },
-      { q: "Mohamed Fouad Habibi Ya", tag: "2000s Pop" },
-      { q: "Ruby Enta Aref Leih", tag: "2000s Pop" },
-      { q: "Hakim El Salamo Alaykom", tag: "Egyptian Pop" },
-      { q: "Samira Said Yom Wara Yom", tag: "2000s Pop" },
-      { q: "Mostafa Amar Lela", tag: "2000s Pop" },
-      { q: "Abu Yousra 3 Daqat", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Boshret Kheir", tag: "2010s Hit" },
-      { q: "Hamza Namira Dari Ya Alby", tag: "2010s Hit" },
-      { q: "Sherine Sabry Mashaar", tag: "2010s Hit" },
-      { q: "Sherine Hobbo Ganna", tag: "2010s Hit" },
-      { q: "Sherine El Kadabeen", tag: "2010s Hit" },
-      { q: "Sherine El Watar El Hassas", tag: "2010s Hit" },
-      { q: "Mohamed Hamaki Ma Balash", tag: "2010s Hit" },
-      { q: "Tamer Hosny Eish Besho'ak", tag: "2010s Hit" },
-      { q: "Tamer Hosny Neseny Leh", tag: "2010s Hit" },
-      { q: "Nancy Ajram Ma Tegi Hena", tag: "2010s Hit" },
-      { q: "Nancy Ajram Fi Hagat", tag: "2010s Hit" },
-      { q: "Ramy Sabry Agmal Layaly", tag: "2010s Hit" },
-      { q: "Ramy Sabry Hayaty Msh Tamam", tag: "2010s Hit" },
-      { q: "Cairokee El Sekka Shemal", tag: "2010s Hit" },
-      { q: "Cairokee El Keif Tarek El Sheikh", tag: "2010s Hit" },
-      { q: "Ahmed Sheba Ah Law Le3bt Ya Zahr", tag: "2010s Hit" },
-      { q: "Moustafa Hagag Ya Mna3na3", tag: "2010s Hit" },
-      { q: "Mohamed Ramadan Ensay", tag: "2010s Hit" },
-      { q: "Hassan El Shafei Mayestahlushi", tag: "2010s Hit" },
-      { q: "Hussain Al Jassmi Bel Bont El3areedh", tag: "2020s Hit" },
-      { q: "Wegz El Bakht", tag: "2020s Hit" },
-      { q: "Muslim Etnaset", tag: "2020s Hit" },
-      { q: "Elissa Saad Lamjarred Min Awel Dekika", tag: "2020s Hit" },
-      { q: "El Ghazala Ray2a Karim Mahmoud Abdelaziz", tag: "2020s Hit" },
-      { q: "Hamza Namira Fady Shewaya", tag: "2020s Hit" },
-      { q: "Ahmed Saad Aleky Eyoun", tag: "2020s Hit" },
-      { q: "Ahmed Saad Makassarat", tag: "2020s Hit" },
-      { q: "Tamer Ashour Hayegyly Mogo", tag: "2020s Hit" },
-      { q: "Tamer Ashour Yah", tag: "2020s Hit" },
-      { q: "Tamer Hosny Lena Maad", tag: "2020s Hit" },
-      { q: "Tamer Hosny Maleket Gamal El Kon", tag: "2020s Hit" },
-      { q: "Toulait El Hob Gany", tag: "2020s Hit" },
-      { q: "Saint Levant Marwan Moussa Kalamantina", tag: "2020s Hit" },
-      { q: "Sherine Batmanna Ansak", tag: "2020s Hit" },
-      { q: "Bahaa Sultan Sahby Ya Sahby", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Bent El Geran", tag: "2020s Hit" },
-      { q: "Hassan Shakosh Oud El Batal", tag: "2020s Hit" },
-      { q: "Mahmoud El Esseily Habiby Wenta Ganby", tag: "2020s Hit" },
-      { q: "Umm Kulthum Enta Omri", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Alf Leila Wa Leila", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Sirat El Hob", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Amal Hayati", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum El Atlal", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Fakarouni", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Baed Annak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Lessa Faker", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Hagartak", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Umm Kulthum Darit El Ayam", tag: "Umm Kulthum", strictArtist: true },
-      { q: "Carole Samaha Khallik Behalak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ettala Fia", tag: "Arabic Pop" },
-      { q: "Carole Samaha Aoul Ansak", tag: "Arabic Pop" },
-      { q: "Carole Samaha Esma'ny", tag: "Arabic Pop" },
-      { q: "Carole Samaha Yama Layaly", tag: "Arabic Pop" },
-      { q: "Carole Samaha Ghali Aliya", tag: "Arabic Pop" },
-      { q: "Carole Samaha Adwaa El Shohra", tag: "Arabic Pop" },
-      { q: "Carole Samaha Shokran", tag: "Arabic Pop" },
-      { q: "Carole Samaha Marwan Khoury Ya Rab", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Qesset Hob", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Albi Mal", tag: "Arabic Pop" },
-      { q: "Ramy Ayach El Nas El Ray2a", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ya Msahar Aine", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Majnoun", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Baghanilha W Badokilha", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Ghmorni Ta'ich", tag: "Arabic Pop" },
-      { q: "Ramy Ayach Tal El Sahar", tag: "Arabic Pop" },
-      { q: "Wael Kfoury Law Hobna Ghalta", tag: "Arabic Pop" },
-      { q: "Wael Kfoury Omri Kello", tag: "Arabic Pop" },
-      { q: "Wael Kfoury El Bent El Awiye", tag: "Arabic Pop" },
-      { q: "Ragheb Alama Albi Esha'ha", tag: "Arabic Pop" },
-      { q: "Ragheb Alama Nasini El Donia", tag: "Arabic Pop" },
-      { q: "Ragheb Alama El Hob El Kebeer", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Wani Mareq Mareet", tag: "Arabic Pop" },
-      { q: "Assi El Hellani Bahibak W Bghar", tag: "Arabic Pop" },
-      { q: "Kadim Al Sahir Zidini Ishqan", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Qooli Uhibbuka", tag: "Arabic Classics" },
-      { q: "Kadim Al Sahir Ana Wa Laila", tag: "Arabic Classics" },
-      { q: "Marwan Khoury Kol El Qasayed", tag: "Arabic Pop" },
-      { q: "Marwan Khoury Akber Anani", tag: "Arabic Pop" },
-      { q: "Myriam Fares Ana Wel Shough", tag: "Arabic Pop" },
-      { q: "Myriam Fares Mosh Ananeya", tag: "Arabic Pop" },
-      { q: "Fares Karam El Tannoura", tag: "Arabic Pop" },
-      { q: "Najwa Karam Maloun Abou El Eshq", tag: "Arabic Pop" },
-      { q: "Assala Aktar", tag: "Arabic Pop" },
-      { q: "Assala Bent Akaber", tag: "Arabic Pop" },
-      { q: "Assala Shakhsiya Anida", tag: "Arabic Pop" },
-      { q: "Assala Ghalbati", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi El Layali", tag: "Arabic Pop" },
-      { q: "Nawal El Zoghbi Daloona", tag: "Arabic Pop" },
-      { q: "Yara Sodfa", tag: "Arabic Pop" },
-      { q: "Joseph Attieh La Trouhi", tag: "Arabic Pop" },
-      { q: "Saad Lamjarred Lm3allem", tag: "Arabic Pop" },
-      { q: "Zouhair Bahaoui Decapotable", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Ya Ghayeb", tag: "Arabic Pop" },
-      { q: "Fadl Shaker Law Ala Albi", tag: "Arabic Pop" },
-      { q: "Abeer Nehme Bala Ma Nhess", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Foq", tag: "Arabic Pop" },
-      { q: "Hussain Al Jassmi Seta El Sobh", tag: "Arabic Pop" },
-      { q: "Majida El Roumi Kalemat", tag: "Arabic Classics" }
-    ];
-
-    // Bank of Arabic song lyric challenges with hints
-    const LYRICS_POOL = [
-      { tag: "عمرو دياب", snippet: "لسه على حالي... ولا نسيت هواك... لسه بنده عليك... _____ ___ _______", answer: "وعمري ما بنساك", year: "2000", writer: "أيمن بهجت قمر" },
-      { tag: "تامر حسني", snippet: "أنا كل ما أسرح فيها... عينيا يدمعوا عليها... ألاقي روحي بلمس إيديها... _____ ___ ______ __", answer: "وأنا بعيد بحس أنا بيها", year: "2010", writer: "سلامه علي" },
-      { tag: "شيرين عبد الوهاب", snippet: "كده يا قلبي يا حتة مني... كل حاجة حلوة فيّ ماتت _____ ___", answer: "وياك خلاص", year: "2018", writer: "أمير طعيمة" },
-      { tag: "نانسي عجرم", snippet: "يا طبطب يا دلع... قالي أقولك إيه... لو زعلتك مرة... _____ ________", answer: "لازم تصالحني", year: "2006", writer: "أيمن بهجت قمر" },
-      { tag: "محمد حماقي", snippet: "أحلى حاجة فيكي... إن روحك حلوة بتطمن... _____ _____ _____ ____", answer: "ضحكتك دي هي اللي بتجنن", year: "2010", writer: "أمير طعيمة" },
-      { tag: "حسين الجسمي", snippet: "لقيت الطبطبة... ولما لقيتك طمن قلبي... _____ ____________", answer: "معاك الأيام بقت أحلى", year: "2020", writer: "برق الحرف" },
-      { tag: "ويجز", snippet: "عفاريت الإسفلت... في عيونهم شوفته... _____ ______", answer: "بطل وسند", year: "2021", writer: "ويجز" },
-      { tag: "حمزة نمرة", snippet: "يا راجعين بقوة... تشدوا في الوتد... _____ ____ _____ _____ _________", answer: "مفيش حد مرتاح في دنيته دي حد", year: "2020", writer: "حازم ويفي" },
-      { tag: "رامي صبري", snippet: "حياتي مش تمام... وبفكر في اللي فات... ______ ____ _____ _____ ____", answer: "وبسمع كلام... بيموتني كل لحظة", year: "2019", writer: "أحمد علي موسى" },
-      { tag: "أحمد سعد", answer: "دي حاجة تانية دي", snippet: "إيه اليوم الحلو ده... والناس الحلوة دي... _____ ____ ____ ___", year: "2022", writer: "أحمد سعد" }
-    ];
-
-    const SET_SIZE = 12;
-    const EXTEND_STAGES = [
-      { points: 100, durationMs: 8000, label: "Cue 8s", nextBtn: "+5s Mid Cue (50 pts)", modeName: "intro/mid cue" },
-      { points: 50, durationMs: 5000, label: "Cue +5s", nextBtn: "Worst Case: Deep Cut (25 pts)", modeName: "extended cue" },
-      { points: 25, durationMs: 5000, label: "Deep Cut", nextBtn: "Max Cues Used", modeName: "deep-cut music" }
-    ];
-    const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
-    const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
-
-    let gameMode = "blind"; // "blind" | "lyrics"
-    let cueZone = "intro";
-    let unusedPool = [];
-    let deck = [];
-    let index = 0;
-    let scores = { A: 0, B: 0 };
-    let blindTimeout = null;
-    let timerInterval = null;
-    let lyricsTimerInterval = null;
-    let lyricsTimeLeft = 30;
-    let revealed = false;
-    let extendStage = 0;
-    let currentPointValue = 100;
-
-    // State tracking for hints in lyrics mode
-    let currentLyricIndex = 0;
-    let lyricRevealedState = false;
-
-    const player = document.getElementById("player");
-    const revealCard = document.getElementById("revealCard");
-    const extendBtn = document.getElementById("extendBtn");
-
-    function computeCueStart(stageIdx) {
-      const dur = Number.isFinite(player.duration) && player.duration > 12 ? player.duration : 30;
-      if (stageIdx === 0) {
-        return cueZone === "intro" ? 0 : Math.max(8, Math.floor(dur * 0.42));
-      }
-      if (stageIdx === 1) {
-        return cueZone === "intro" ? 8 : Math.max(12, Math.floor(dur * 0.56));
-      }
-      return Math.max(14, Math.min(dur - 6, Math.floor(dur * 0.74)));
-    }
-
-    function syncStageUI() {
-      const stage = EXTEND_STAGES[extendStage];
-      currentPointValue = stage.points;
-
-      const badge = document.getElementById("pointBadge");
-      badge.textContent = `Current Track Value: ${stage.points} pts`;
-      badge.className = stage.points === 100
-        ? "px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase"
-        : stage.points === 50
-          ? "px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tracking-wide uppercase"
-          : "px-4 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold tracking-wide uppercase";
-
-      extendBtn.textContent = stage.nextBtn;
-      extendBtn.disabled = revealed || extendStage >= EXTEND_STAGES.length - 1;
-
-      if (!revealed) {
-        document.getElementById("playLabel").textContent = stage.label;
-      }
-
-      document.getElementById("teamAPlusBtn").textContent = `+${stage.points}`;
-      document.getElementById("teamAMinusBtn").textContent = `-${stage.points}`;
-      document.getElementById("teamBPlusBtn").textContent = `+${stage.points}`;
-      document.getElementById("teamBMinusBtn").textContent = `-${stage.points}`;
-    }
-
-    function syncZoneButtons() {
-      document.querySelectorAll(".zone-btn").forEach(btn => {
-        const active = btn.dataset.zone === cueZone;
-        btn.className = active
-          ? "zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition"
-          : "zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition";
-      });
-    }
-
-    function syncLeaderboardUI() {
-      const aCard = document.getElementById("teamACard");
-      const bCard = document.getElementById("teamBCard");
-      const aCrown = document.getElementById("teamACrown");
-      const bCrown = document.getElementById("teamBCrown");
-      const banner = document.getElementById("leaderBanner");
-      const aName = document.getElementById("teamAName").value.trim() || "Team 1";
-      const bName = document.getElementById("teamBName").value.trim() || "Team 2";
-
-      aCrown.classList.add("hidden");
-      bCrown.classList.add("hidden");
-      aCard.classList.remove("ring-4", "ring-amber-300");
-      bCard.classList.remove("ring-4", "ring-amber-300");
-
-      if (scores.A > scores.B) {
-        aCrown.classList.remove("hidden");
-        aCard.classList.add("ring-4", "ring-amber-300");
-        banner.textContent = `👑 ${aName} leads by ${scores.A - scores.B}`;
-      } else if (scores.B > scores.A) {
-        bCrown.classList.remove("hidden");
-        bCard.classList.add("ring-4", "ring-amber-300");
-        banner.textContent = `👑 ${bName} leads by ${scores.B - scores.A}`;
-      } else {
-        banner.textContent = "Tied — Game On!";
-      }
-    }
-
-    function switchGameMode(mode) {
-      gameMode = mode;
-      stopMusicAndLyricsTimer();
-
-      const blindBtn = document.getElementById("modeBlindBtn");
-      const lyricsBtn = document.getElementById("modeLyricsBtn");
-
-      if (mode === "blind") {
-        blindBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewBlind").classList.remove("hidden");
-        document.getElementById("viewLyrics").classList.add("hidden");
-        if (deck.length > 0) loadCurrentTrack();
-      } else {
-        lyricsBtn.className = "px-3.5 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition";
-        blindBtn.className = "px-3.5 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
-
-        document.getElementById("viewLyrics").classList.remove("hidden");
-        document.getElementById("viewBlind").classList.add("hidden");
-        loadLyricsQuestion();
-      }
-    }
-
-    function stopMusicAndLyricsTimer() {
-      clearTimeout(blindTimeout);
-      clearInterval(timerInterval);
-      clearInterval(lyricsTimerInterval);
-      player.pause();
-      document.getElementById("orbRing").classList.add("hidden");
-    }
-
-    function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
-    function isCleanHit(hit, item) {
-      if (!hit || !hit.previewUrl) return false;
-      const title = (hit.trackName || "").toLowerCase();
-      const artist = (hit.artistName || "").toLowerCase();
-      const album = (hit.collectionName || "").toLowerCase();
-      const combined = `${title} ${artist} ${album}`;
-
-      if (BANNED_WORDS.some(w => combined.includes(w))) return false;
-      if (artist.includes("george wassouf") || artist.includes("جورج وسوف")) return false;
-      if (item.strictArtist) {
-        return UMM_NAMES.some(name => artist.includes(name));
-      }
-      return true;
-    }
-
-    async function fetchTrack(item) {
-      try {
-        const url = `https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`;
-        const res = await fetch(url);
-        const data = await res.json();
-        const hit = (data.results || []).find(r => isCleanHit(r, item));
-        if (!hit) return null;
-        return {
-          title: hit.trackName,
-          artist: hit.artistName,
-          cover: (hit.artworkUrl100 || "").replace("100x100", "300x300"),
-          previewUrl: hit.previewUrl,
-          tag: item.tag
-        };
-      } catch {
-        return null;
-      }
-    }
-
-    // ==========================================
-    // MODE 2 LOGIC: LYRICS CHALLENGE
-    // ==========================================
-    function loadLyricsQuestion() {
-      revealed = false;
-      lyricRevealedState = false;
-      revealCard.classList.add("hidden");
-      document.getElementById("blurContainer").classList.add("hidden");
-      document.getElementById("artworkHintImg").classList.remove("revealed");
-
-      document.getElementById("hintYearLabel").textContent = "Show";
-      document.getElementById("hintWriterLabel").textContent = "Show";
-
-      const item = LYRICS_POOL[currentLyricIndex];
-      document.getElementById("lyricsTag").textContent = item.tag;
-      document.getElementById("lyricsSnippet").textContent = item.snippet;
-
-      // Reset timer
-      lyricsTimeLeft = 30;
-      document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-      clearInterval(lyricsTimerInterval);
-      lyricsTimerInterval = setInterval(() => {
-        lyricsTimeLeft -= 1;
-        document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
-        if (lyricsTimeLeft <= 0) {
-          clearInterval(lyricsTimerInterval);
-          document.getElementById("lyricsTimer").textContent = "Time's up!";
-        }
-      }, 1000);
-    }
-
-    function revealLyricHint(type) {
-      const item = LYRICS_POOL[currentLyricIndex];
-      if (type === "year") {
-        document.getElementById("hintYearLabel").textContent = item.year;
-      } else if (type === "writer") {
-        document.getElementById("hintWriterLabel").textContent = item.writer;
-      } else if (type === "artwork") {
-        document.getElementById("hintVisualBox").classList.add("hidden");
-        document.getElementById("blurContainer").classList.remove("hidden");
-        document.getElementById("artworkHintImg").src = item.blurCover || "";
-        setTimeout(() => document.getElementById("artworkHintImg").classList.add("revealed"), 50);
-      }
-    }
-
-    function checkLyricAnswer(isCorrect) {
-      clearInterval(lyricsTimerInterval);
-      if (isCorrect) {
-        adjustScore("A", 100);
-        showFullLyricsRevealed();
-      } else {
-        nextLyricsQuestion();
-      }
-    }
-
-    function showFullLyricsRevealed() {
-      revealed = true;
-      const item = LYRICS_POOL[currentLyricIndex];
-      document.getElementById("eraBadge").textContent = item.tag;
-      document.getElementById("trackTitle").textContent = `${item.tag} - Answer Revealed`;
-      document.getElementById("artistName").textContent = `Lyrics: ${item.answer} | Writer: ${item.writer}`;
-      revealCard.classList.remove("hidden");
-    }
-
-    function nextLyricsQuestion() {
-      currentLyricIndex = (currentLyricIndex + 1) % LYRICS_POOL.length;
-      loadLyricsQuestion();
-    }
-
-    // ==========================================
-    // MODE 1 LOGIC: BLIND MUSIC TRIVIA
-    // ==========================================
-    async function buildDeck() {
-      stopMusicAndLyricsTimer();
-      revealed = false;
-      extendStage = 0;
-      syncStageUI();
-      revealCard.classList.add("hidden");
-      document.getElementById("deckCounter").textContent = "Loading new set...";
-      document.getElementById("statusText").textContent = "Fetching fresh mystery tracks...";
-
-      if (unusedPool.length < SET_SIZE) {
-        unusedPool = shuffle(SEED_QUERIES);
-      }
-
-      const freshDeck = [];
-      let safety = 0;
-      while (freshDeck.length < SET_SIZE && unusedPool.length > 0 && safety < 4) {
-        safety++;
-        const batch = unusedPool.splice(0, SET_SIZE - freshDeck.length + 2);
-        const results = await Promise.all(batch.map(fetchTrack));
-        results.filter(Boolean).forEach(track => {
-          if (freshDeck.length < SET_SIZE) freshDeck.push(track);
-        });
-      }
-
-      deck = freshDeck;
-      index = 0;
-
-      document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
-
-      if (!deck.length) {
-        document.getElementById("deckCounter").textContent = "No tracks";
-        document.getElementById("statusText").textContent = "Could not load previews right now. Try New Set of Questions.";
-        return;
-      }
-      loadCurrentTrack();
-    }
-
-    function loadCurrentTrack() {
-      stopMusicAndLyricsTimer();
-      revealed = false;
-      extendStage = 0;
-      syncStageUI();
-      revealCard.classList.add("hidden");
-      const current = deck[index];
-      player.src = current.previewUrl;
-      document.getElementById("deckCounter").textContent = `Track ${index + 1} / ${deck.length}`;
-      document.getElementById("statusText").innerHTML = 'Restricted to <strong>Intro</strong> or <strong>Mid Instrumental</strong> cues. Tap <strong>Cue 8s</strong>.';
-      document.getElementById("playIcon").textContent = "▶";
-      resetTimerBar();
-    }
-
-    function resetTimerBar() {
-      document.getElementById("timerReadout").textContent = "15s";
-      document.getElementById("timerBar").style.width = "100%";
-    }
-
-    function playCueAtStage(stageIdx) {
-      if (!deck.length) return;
-      clearTimeout(blindTimeout);
-      const stage = EXTEND_STAGES[stageIdx];
-      const startSec = computeCueStart(stageIdx);
-
-      const startPlayback = () => {
-        try { player.currentTime = startSec; } catch {}
-        player.play().catch(() => {});
-        document.getElementById("orbRing").classList.remove("hidden");
-        document.getElementById("playIcon").textContent = "⏸";
-        document.getElementById("statusText").textContent =
-          `Playing ${stage.modeName} (~${Math.round(startSec)}s) — worth ${stage.points} pts!`;
-
-        blindTimeout = setTimeout(() => {
-          player.pause();
-          document.getElementById("orbRing").classList.add("hidden");
-          document.getElementById("playIcon").textContent = "▶";
-          document.getElementById("statusText").textContent =
-            `Cue ended (${stage.points} pts). Extend, start timer, or reveal!`;
-        }, stage.durationMs);
-      };
-
-      if (player.readyState >= 1) {
-        startPlayback();
-      } else {
-        player.addEventListener("loadedmetadata", startPlayback, { once: true });
-        player.load();
-      }
-    }
-
-    document.querySelectorAll(".zone-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        cueZone = btn.dataset.zone;
-        syncZoneButtons();
-        if (gameMode === "blind" && !revealed && deck.length) {
-          playCueAtStage(extendStage);
-        }
-      });
-    });
-
-    document.getElementById("playClipBtn").addEventListener("click", () => {
-      if (!deck.length) return;
-      if (!player.paused) {
-        stopMusicAndLyricsTimer();
-        document.getElementById("playIcon").textContent = "▶";
-        return;
-      }
-      if (revealed) {
-        player.play().catch(() => {});
-        document.getElementById("orbRing").classList.remove("hidden");
-        document.getElementById("playIcon").textContent = "⏸";
-        return;
-      }
-      playCueAtStage(extendStage);
-    });
-
-    extendBtn.addEventListener("click", () => {
-      if (!deck.length || revealed || extendStage >= EXTEND_STAGES.length - 1) return;
-      extendStage += 1;
-      syncStageUI();
-      playCueAtStage(extendStage);
-    });
-
-    document.getElementById("startTimerBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      let left = 15;
-      document.getElementById("timerReadout").textContent = "15s";
-      document.getElementById("timerBar").style.width = "100%";
-      timerInterval = setInterval(() => {
-        left -= 0.2;
-        if (left <= 0) {
-          clearInterval(timerInterval);
-          document.getElementById("timerReadout").textContent = "0s";
-          document.getElementById("timerBar").style.width = "0%";
-          return;
-        }
-        document.getElementById("timerReadout").textContent = `${Math.ceil(left)}s`;
-        document.getElementById("timerBar").style.width = `${(left / 15) * 100}%`;
-      }, 200);
-    });
-
-    document.getElementById("revealBtn").addEventListener("click", () => {
-      if (!deck.length) return;
-      clearTimeout(blindTimeout);
-      revealed = true;
-      extendBtn.disabled = true;
-      const current = deck[index];
-      document.getElementById("eraBadge").textContent = current.tag;
-      document.getElementById("trackTitle").textContent = current.title;
-      document.getElementById("artistName").textContent = current.artist;
-      document.getElementById("coverImg").src = current.cover;
-      revealCard.classList.remove("hidden");
-      player.currentTime = 0;
-      player.play().catch(() => {});
-      document.getElementById("orbRing").classList.remove("hidden");
-      document.getElementById("playIcon").textContent = "⏸";
-      document.getElementById("playLabel").textContent = "Full Clip";
-    });
-
-    document.getElementById("nextBtn").addEventListener("click", () => {
-      if (!deck.length) return;
-      index = (index + 1) % deck.length;
-      loadCurrentTrack();
-    });
-
-    document.getElementById("burnBtn").addEventListener("click", async () => {
-      if (!deck.length) return;
-      stopMusicAndLyricsTimer();
-      deck.splice(index, 1);
-
-      if (unusedPool.length > 0) {
-        const replacement = unusedPool.splice(0, 1)[0];
-        const track = await fetchTrack(replacement);
-        if (track) deck.splice(index, 0, track);
-      }
-
-      if (!deck.length) {
-        buildDeck();
-        return;
-      }
-
-      if (index >= deck.length) index = 0;
-      document.getElementById("poolStatus").innerHTML =
-        `Fresh tracks remaining in pool before reset: <strong>${unusedPool.length}</strong> / ${SEED_QUERIES.length}.`;
-      loadCurrentTrack();
-    });
-
-    document.getElementById("reshuffleBtn").addEventListener("click", () => {
-      if (gameMode === "blind") {
-        buildDeck();
-      } else {
-        currentLyricIndex = 0;
-        loadLyricsQuestion();
-      }
-    });
-
-    window.adjustScore = (team, delta) => {
-      scores[team] += delta;
-      const scoreEl = document.getElementById(`team${team}Score`);
-      const deltaEl = document.getElementById(`team${team}Delta`);
-
-      scoreEl.textContent = scores[team];
-      scoreEl.classList.remove("score-pop");
-      void scoreEl.offsetWidth;
-      scoreEl.classList.add("score-pop");
-
-      deltaEl.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
-      deltaEl.className = `absolute -top-2 -right-10 text-sm font-black delta-float ${
-        delta >= 0 ? "text-emerald-600" : "text-rose-600"
-      }`;
-      setTimeout(() => deltaEl.classList.add("hidden"), 950);
-
-      syncLeaderboardUI();
-    };
-
-    document.getElementById("teamAName").addEventListener("input", syncLeaderboardUI);
-    document.getElementById("teamBName").addEventListener("input", syncLeaderboardUI);
-
-    document.getElementById("resetScoresBtn").addEventListener("click", () => {
-      scores = { A: 0, B: 0 };
-      document.getElementById("teamAScore").textContent = "0";
-      document.getElementById("teamBScore").textContent = "0";
-      syncLeaderboardUI();
-    });
-
-    syncZoneButtons();
-    syncLeaderboardUI();
-    buildDeck();
-    loadLyricsQuestion();
   </script>
 </body>
 </html>
