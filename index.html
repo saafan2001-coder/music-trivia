@@ -1,123 +1,957 @@
-<script>
-  const TIERED_POOL = {
-    popular: [
-      { q: "Tamer Ashour Wlad ElHalal", tag: "Pop • Popular", tier: "popular" },
-      { q: "Tamer Ashour Msh Fare2ly", tag: "Pop • Popular", tier: "popular" },
-      { q: "Wegz El Hazz", tag: "Hip-Hop • Popular", tier: "popular" },
-      { q: "TUL8TE Wala Ash Wala Kan", tag: "Alt-Pop • Popular", tier: "popular" },
-      { q: "TUL8TE Garee2a Awy", tag: "Alt-Pop • Popular", tier: "popular" },
-      { q: "Saint Levant Marwan Moussa Kalamantina", tag: "Rap/Pop • Popular", tier: "popular" },
-      { q: "Cairokee El Sekka Shemal", tag: "Rock • Popular", tier: "popular" },
-      { q: "Sherine El Watar El Hassas", tag: "Pop • Popular", tier: "popular" },
-      { q: "Mohamed Hamaki Ma Balash", tag: "Pop • Popular", tier: "popular" },
-      { q: "Amr Diab Tamally Maak", tag: "Pop • Popular", tier: "popular" },
-      { q: "Amr Diab Khatfouni", tag: "Pop • Popular", tier: "popular" },
-      { q: "Al Shami Doctor", tag: "Levant • Popular", tier: "popular" }
-    ],
-    mid: [
-      { q: "Lege-Cy 3alam Kadaba", tag: "OST/Alt • Mid", tier: "mid" },
-      { q: "Marwan Pablo Lege-Cy Shoft Kalam", tag: "Hip-Hop • Mid", tier: "mid" },
-      { q: "Ziad Zaza Wala Meen", tag: "Rap • Mid", tier: "mid" },
-      { q: "Ramy Sabry El Hob Eibna", tag: "Pop • Mid", tier: "mid" },
-      { q: "Hamza Namira Dari Ya Alby", tag: "Indie/Pop • Mid", tier: "mid" },
-      { q: "Sharmoofers Khalas Hasaytar", tag: "Funk/Indie • Mid", tier: "mid" },
-      { q: "Massar Egbari Cheerophobia", tag: "Indie Rock • Mid", tier: "mid" },
-      { q: "Nassif Zeytoun Abu Ward", tag: "Levant • Mid", tier: "mid" },
-      { q: "Bessan Ismail Fouad Jned", tag: "Levant • Mid", tier: "mid" },
-      { q: "Cairokee James Dean", tag: "Rock • Mid", tier: "mid" },
-      { q: "Amr Diab Wein Ayamo", tag: "Pop • Mid", tier: "mid" },
-      { q: "Kadim Al Sahir Zidini Ishqan", tag: "Tarab • Mid", tier: "mid" }
-    ],
-    niche: [
-      { q: "Maryam Saleh Maurice Louca", tag: "Experimental • Niche", tier: "niche" },
-      { q: "Dina El Wedidi Fi Belad El Agayeb", tag: "Folk/Indie • Niche", tier: "niche" },
-      { q: "El Morabba3 Asheek", tag: "Indie Rock • Niche", tier: "niche" },
-      { q: "Autostrad Mashtoob", tag: "Alt Rock • Niche", tier: "niche" },
-      { q: "Yasmine Hamdan Al Jamilat", tag: "Electro-Folk • Niche", tier: "niche" },
-      { q: "Tania Saleh Beirut Windows", tag: "Indie • Niche", tier: "niche" },
-      { q: "Apo and the Apostles Bandora Blues", tag: "Levant Indie • Niche", tier: "niche" },
-      { q: "Mashrou Leila Maghawir", tag: "Alt • Niche", tier: "niche" },
-      { q: "Soapkills Tango", tag: "Trip-Hop • Niche", tier: "niche" },
-      { q: "Majida El Roumi Kalemat", tag: "Classic • Niche", tier: "niche" },
-      { q: "Zaid Khaled Hassess Bik", tag: "Alt • Niche", tier: "niche" },
-      { q: "Umm Kulthum Enta Omri", tag: "Tarab • Niche", tier: "niche", strictArtist: true }
-    ]
-  };
-
-  const ROUND_QUOTA = { popular: 4, mid: 4, niche: 4 };
-  let usedTierKeys = new Set();
-
-  function pickBalancedBatch(tier, quota) {
-    const pool = TIERED_POOL[tier] || [];
-    let candidates = pool.filter(item => !usedTierKeys.has(`${tier}:${item.q}`));
-    if (candidates.length < quota) {
-      pool.forEach(item => usedTierKeys.delete(`${tier}:${item.q}`));
-      candidates = [...pool];
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Trivia Hub — Saafan's Game night</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(255, 94, 98, 0.18), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(123, 97, 255, 0.2), transparent 42%),
+        radial-gradient(circle at 50% 92%, rgba(255, 184, 0, 0.18), transparent 44%),
+        #fffaf5;
     }
-    const chosen = shuffle(candidates).slice(0, quota);
-    chosen.forEach(item => usedTierKeys.add(`${tier}:${item.q}`));
-    return chosen;
-  }
-
-  // Override cue window to avoid chorus/hook on initial play
-  function computeCueStart(stageIdx) {
-    const dur = Number.isFinite(player.duration) && player.duration > 14 ? player.duration : 30;
-    if (stageIdx === 0) {
-      return cueZone === "intro" ? 1 : Math.max(7, Math.floor(dur * 0.28));
+    .font-arabic { font-family: 'Cairo', sans-serif; }
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.24); opacity: 0; }
+      100% { transform: scale(1.24); opacity: 0; }
     }
-    if (stageIdx === 1) {
-      return cueZone === "intro" ? 6 : Math.max(10, Math.floor(dur * 0.46));
+    @keyframes scorePop {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.22) rotate(-1.5deg); }
+      70% { transform: scale(0.95) rotate(1deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
-    return Math.max(4, Math.min(dur - 7, Math.floor(dur * 0.16)));
-  }
+    @keyframes deltaFloat {
+      0% { opacity: 0; transform: translateY(8px) scale(0.8); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.08); }
+      100% { opacity: 0; transform: translateY(-28px) scale(0.95); }
+    }
+    .ring-anim { animation: pulseRing 1.8s infinite; }
+    .score-pop { animation: scorePop 0.48s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .delta-float { animation: deltaFloat 0.95s ease-out forwards; }
+    .blurred-img {
+      filter: blur(14px) grayscale(35%);
+      transition: filter 0.55s ease;
+    }
+    .blurred-img.revealed {
+      filter: blur(0px) grayscale(0%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-[#282240] flex flex-col">
 
-  // Patch buildDeck to fetch a fair 4 / 4 / 4 mix across tiers
-  async function buildTieredDeck() {
-    stopAll();
-    revealed = false;
-    extendStage = 0;
-    revealCard.classList.add("hidden");
-    document.getElementById("deckCounter").textContent = "Loading 4/4/4 mix...";
+  <!-- START SCREEN -->
+  <section id="startScreen" class="flex-1 w-full max-w-4xl mx-auto px-6 py-10 flex flex-col justify-center">
+    <div class="bg-white rounded-[2.5rem] p-8 sm:p-10 border border-[#282240]/10 shadow-[0_24px_70px_rgba(40,34,64,0.1)] text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] text-xs font-extrabold uppercase tracking-wider mb-4">
+        Saafan's Game night
+      </div>
+      <h1 class="text-4xl sm:text-5xl font-black mb-2">
+        Music <span class="text-[#FF5E62]">Trivia</span> Hub
+      </h1>
+      <p class="font-arabic text-base font-bold text-[#585070] mb-8">
+        اختار مود اللعبة واكتب أسامي الفرق وابدأ التحدي!
+      </p>
 
-    const plan = [
-      ...pickBalancedBatch("popular", ROUND_QUOTA.popular),
-      ...pickBalancedBatch("mid", ROUND_QUOTA.mid),
-      ...pickBalancedBatch("niche", ROUND_QUOTA.niche)
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl mx-auto mb-8 text-left">
+        <div class="p-4 rounded-2xl bg-[#fff1f2] border-2 border-[#FF5E62]/25">
+          <label class="block text-[11px] font-black uppercase tracking-wider text-[#FF5E62] mb-1">Team 1 Name</label>
+          <input id="startTeamA" value="Team 1" class="w-full bg-white px-3 py-2 rounded-xl font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40" />
+        </div>
+        <div class="p-4 rounded-2xl bg-[#f5f3ff] border-2 border-[#7B61FF]/25">
+          <label class="block text-[11px] font-black uppercase tracking-wider text-[#7B61FF] mb-1">Team 2 Name</label>
+          <input id="startTeamB" value="Team 2" class="w-full bg-white px-3 py-2 rounded-xl font-extrabold text-base focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 text-left">
+        <button type="button" data-start-mode="blind" class="start-mode-card p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-[#7B61FF] text-white mb-3">Mode 1</span>
+            <h2 class="font-extrabold text-lg mb-1">Blind Music</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              مكس 4 Popular · 4 Mid · 4 Niche بمقاطع بداية/بناء قبل الكورس، وReveal يقفز للحتة المشهورة.
+            </p>
+          </div>
+        </button>
+
+        <button type="button" data-start-mode="lyrics" class="start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#FF5E62]/40 transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-[#FF5E62] text-white mb-3">Mode 2</span>
+            <h2 class="font-extrabold text-lg mb-1">Complete Lyrics</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              كلام مكتوب وناقص تكمله مع تايمر وتلميحات (سنة الإصدار، الكاتب، صورة بليرد).
+            </p>
+          </div>
+        </button>
+
+        <button type="button" data-start-mode="cutoff" class="start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-emerald-400 transition flex flex-col justify-between">
+          <div>
+            <span class="inline-block text-[11px] font-black px-2.5 py-1 rounded-full bg-emerald-500 text-white mb-3">Mode 3</span>
+            <h2 class="font-extrabold text-lg mb-1">Audio Cutoff</h2>
+            <p class="font-arabic text-xs font-bold text-[#585070] leading-relaxed">
+              مقطع من الفيرس يشتغل ويقطع فجأة، كمل الجملة، ولما تدوس Reveal يكمل من نفس اللحظة.
+            </p>
+          </div>
+        </button>
+      </div>
+
+      <button type="button" onclick="launchGameFromStart()"
+        class="px-10 py-4 rounded-2xl bg-gradient-to-r from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold text-lg shadow-xl hover:scale-105 active:scale-95 transition">
+        Start Game ▶
+      </button>
+    </div>
+  </section>
+
+  <!-- GAME SHELL -->
+  <div id="gameShell" class="hidden flex-col min-h-screen">
+    <header class="w-full max-w-5xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="backToStartScreen()" class="px-3 py-1.5 rounded-full bg-white border border-[#282240]/15 text-xs font-extrabold text-[#585070] hover:text-[#282240] shadow-sm transition">
+          ← Menu
+        </button>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold">
+            Music <span class="text-[#FF5E62]">Trivia</span> Hub
+          </h1>
+          <p class="font-arabic text-[11px] font-bold text-[#7B61FF]">Popular · Mid · Niche</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <div class="inline-flex rounded-full bg-[#f1eef9] p-1 border border-[#282240]/10">
+          <button type="button" id="modeBlindBtn" onclick="switchGameMode('blind')" class="px-3 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition">
+            1. Blind
+          </button>
+          <button type="button" id="modeLyricsBtn" onclick="switchGameMode('lyrics')" class="px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
+            2. Lyrics
+          </button>
+          <button type="button" id="modeCutoffBtn" onclick="switchGameMode('cutoff')" class="px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition">
+            3. Cutoff
+          </button>
+        </div>
+
+        <span id="deckCounter" class="px-3.5 py-1.5 rounded-full bg-white border border-[#282240]/10 shadow-sm">
+          Loading set...
+        </span>
+        <button type="button" id="reshuffleBtn" class="px-3.5 py-1.5 rounded-full bg-[#282240] text-white hover:bg-[#3d3561] transition">
+          New Set
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+      <section class="lg:col-span-2 bg-white rounded-[2rem] p-6 sm:p-8 border border-[#282240]/10 shadow-[0_18px_50px_rgba(40,34,64,0.08)] flex flex-col items-center text-center">
+
+        <!-- MODE 1: BLIND MUSIC -->
+        <div id="viewBlind" class="w-full flex flex-col items-center">
+          <div class="w-full flex flex-wrap items-center justify-center gap-2 mb-3">
+            <span id="tierBadge" class="px-3 py-1 rounded-full bg-[#282240]/10 text-[#282240] text-xs font-extrabold uppercase">
+              Tier: Loading
+            </span>
+            <span id="pointBadge" class="px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase">
+              Value: 100 pts
+            </span>
+            <div class="inline-flex rounded-full bg-[#f5f2fc] p-1 border border-[#282240]/10 text-xs font-extrabold">
+              <button type="button" data-zone="intro" class="zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition">Early Intro</button>
+              <button type="button" data-zone="mid" class="zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition">Pre-Hook Build</button>
+            </div>
+          </div>
+
+          <div class="relative my-3 flex items-center justify-center">
+            <div id="orbRing" class="hidden absolute w-36 h-36 rounded-full bg-[#FF5E62]/30 ring-anim"></div>
+            <button type="button" id="playClipBtn"
+              class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-[#FF5E62] via-[#FFB800] to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
+              <span id="playIcon" class="text-3xl">▶</span>
+              <span id="playLabel" class="text-xs tracking-wide uppercase">Cue 8s</span>
+            </button>
+          </div>
+
+          <p id="statusText" class="text-sm font-semibold text-[#585070] mb-4">
+            Starts away from the hook. Tap <strong>Cue 8s</strong> to listen.
+          </p>
+
+          <div class="w-full max-w-md mb-6">
+            <div class="flex justify-between text-xs font-extrabold text-[#585070] mb-1.5">
+              <span>BUZZER TIMER</span>
+              <span id="timerReadout">15s</span>
+            </div>
+            <div class="w-full h-3 rounded-full bg-[#f1eef9] overflow-hidden">
+              <div id="timerBar" class="h-full w-full bg-gradient-to-r from-[#7B61FF] to-[#FF5E62] transition-all duration-200"></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap justify-center gap-3 mb-2">
+            <button type="button" id="extendBtn" class="px-5 py-3 rounded-2xl bg-emerald-100 text-emerald-800 font-extrabold text-sm border border-emerald-200 hover:bg-emerald-200 transition disabled:opacity-40 disabled:cursor-not-allowed">
+              +5s Build Cue (50 pts)
+            </button>
+            <button type="button" id="startTimerBtn" class="px-5 py-3 rounded-2xl bg-[#7B61FF] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+              Start 15s Timer
+            </button>
+            <button type="button" id="revealBtn" class="px-5 py-3 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal &amp; Famous Part
+            </button>
+            <button type="button" id="burnBtn" class="px-5 py-3 rounded-2xl bg-rose-100 text-rose-700 font-extrabold text-sm border border-rose-200 hover:bg-rose-200 transition">
+              Burn Track
+            </button>
+            <button type="button" id="nextBtn" class="px-5 py-3 rounded-2xl bg-[#282240] text-white font-extrabold text-sm shadow hover:opacity-95 transition">
+              Next Track →
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE 2: COMPLETE LYRICS -->
+        <div id="viewLyrics" class="hidden w-full flex flex-col items-center">
+          <div class="w-full flex items-center justify-between gap-3 mb-4">
+            <span class="px-4 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold tracking-wide uppercase">
+              Lyrics Challenge • أكمّل الجملة
+            </span>
+            <span id="lyricsTimer" class="px-4 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold font-mono">
+              30s Remaining
+            </span>
+          </div>
+
+          <div class="w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#fffaf5] to-[#f4effc] border-2 border-[#7B61FF]/30 p-6 sm:p-8 mb-6 text-center shadow-lg">
+            <span id="lyricsTag" class="text-xs font-extrabold text-[#7B61FF] uppercase block mb-1"></span>
+            <h2 id="lyricsSnippet" class="font-arabic text-2xl sm:text-3xl font-black text-[#282240] leading-relaxed my-3" dir="rtl"></h2>
+            <p class="text-xs text-[#585070] font-medium">أكمل كلمات السطر الناقص من الأغنية</p>
+          </div>
+
+          <div class="w-full max-w-lg bg-white rounded-2xl border border-[#282240]/10 p-4 mb-6 shadow-sm">
+            <p class="text-[11px] font-bold text-[#585070] uppercase tracking-wider mb-3 text-left">Hints (Optional)</p>
+            <div class="grid grid-cols-2 gap-2 text-xs font-bold text-left">
+              <button type="button" onclick="revealLyricHint('year')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition flex items-center justify-between">
+                <span>📅 سنة الإصدار</span>
+                <span id="hintYearLabel" class="opacity-70">Show</span>
+              </button>
+              <button type="button" onclick="revealLyricHint('writer')" class="p-2.5 rounded-xl bg-[#f5f2fc] text-[#7B61FF] hover:bg-[#eae6f7] transition flex items-center justify-between">
+                <span>✍️ كاتب/ملحن</span>
+                <span id="hintWriterLabel" class="opacity-70">Show</span>
+              </button>
+              <div id="hintVisualBox" class="col-span-2 p-3 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-between mt-1">
+                <span class="text-[#585070]">🖼️ Blurred Cover Hint</span>
+                <button type="button" onclick="revealLyricHint('artwork')" class="px-3 py-1 rounded-lg bg-amber-400 text-[#282240] font-bold text-xs hover:brightness-105 transition">
+                  Show / Unblur
+                </button>
+              </div>
+            </div>
+            <div id="blurContainer" class="mt-4 flex justify-center hidden">
+              <img id="artworkHintImg" src="" alt="Artwork hint" class="w-36 h-36 rounded-2xl object-cover blurred-img border shadow" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="showFullLyricsRevealed()" class="px-6 py-3.5 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal Answer
+            </button>
+            <button type="button" onclick="nextLyricsQuestion()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
+              Next Lyric →
+            </button>
+          </div>
+        </div>
+
+        <!-- MODE 3: AUDIO CUTOFF -->
+        <div id="viewCutoff" class="hidden w-full flex flex-col items-center">
+          <div class="mb-3 px-4 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold tracking-wide uppercase">
+            Audio Verse Cutoff • كمل بالسمع
+          </div>
+
+          <div class="relative my-3 flex items-center justify-center">
+            <div id="cutoffRing" class="hidden absolute w-36 h-36 rounded-full bg-emerald-400/30 ring-anim"></div>
+            <button type="button" id="playCutoffBtn"
+              class="relative z-10 w-32 h-32 rounded-full bg-gradient-to-br from-emerald-500 via-teal-500 to-[#7B61FF] text-white font-extrabold shadow-xl flex flex-col items-center justify-center gap-1 hover:scale-105 active:scale-95 transition">
+              <span id="cutoffIcon" class="text-3xl">▶</span>
+              <span id="cutoffLabel" class="text-xs tracking-wide uppercase">Play Verse</span>
+            </button>
+          </div>
+
+          <p id="cutoffStatus" class="text-sm font-semibold text-[#585070] mb-6 max-w-md">
+            Plays a verse snippet and cuts off mid-line. Guess the rest, then hit <strong>Reveal &amp; Continue</strong>.
+          </p>
+
+          <div class="flex flex-wrap justify-center gap-3">
+            <button type="button" onclick="revealAndContinueCutoff()" class="px-6 py-3.5 rounded-2xl bg-amber-400 text-[#282240] font-extrabold text-sm shadow hover:opacity-95 transition">
+              Reveal &amp; Continue Playing
+            </button>
+            <button type="button" onclick="nextCutoffTrack()" class="px-6 py-3.5 rounded-2xl bg-[#282240] text-white font-extrabold text-sm hover:opacity-90 transition">
+              Next Verse →
+            </button>
+          </div>
+        </div>
+
+        <!-- SHARED REVEAL CARD -->
+        <div id="revealCard" class="hidden w-full max-w-md rounded-3xl bg-[#fffaf5] border-2 border-[#7B61FF]/25 p-5 flex items-center gap-4 text-left mt-6">
+          <img id="coverImg" src="" alt="Album cover" class="w-20 h-20 rounded-2xl object-cover bg-[#ece7f8] shrink-0" />
+          <div class="min-w-0">
+            <span id="eraBadge" class="inline-block text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-[#7B61FF]/10 text-[#7B61FF] mb-1"></span>
+            <h2 id="trackTitle" class="font-arabic text-xl font-extrabold truncate"></h2>
+            <p id="artistName" class="text-sm font-bold text-[#585070]"></p>
+          </div>
+        </div>
+
+        <audio id="player" preload="none"></audio>
+      </section>
+
+      <!-- SCOREBOARD -->
+      <aside class="bg-gradient-to-b from-white to-[#fff7f2] rounded-[2rem] p-6 border-2 border-[#FFB800]/25 shadow-[0_18px_50px_rgba(40,34,64,0.1)] space-y-5">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-extrabold text-lg flex items-center gap-1.5">✨ Scoreboard</h2>
+            <p id="leaderBanner" class="text-[11px] font-extrabold text-[#7B61FF]">Tied — Game On!</p>
+          </div>
+          <button type="button" id="resetScoresBtn" class="text-xs font-bold text-[#FF5E62] hover:underline">Reset</button>
+        </div>
+
+        <div id="teamACard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#fff1f2] to-[#ffe4e6] border-2 border-[#FF5E62]/30 shadow-sm transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FF5E62] text-white">Team A</span>
+            <span id="teamACrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
+          </div>
+          <input id="teamAName" value="Team 1" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#FF5E62]/40 mb-2" />
+          <div class="flex items-center justify-between">
+            <div class="relative">
+              <span id="teamAScore" class="inline-block text-4xl font-black text-[#FF5E62] tabular-nums">0</span>
+              <span id="teamADelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="teamAMinusBtn" onclick="adjustScore('A', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#FF5E62]/20 font-extrabold text-xs hover:bg-rose-50 active:scale-95 transition">-100</button>
+              <button type="button" id="teamAPlusBtn" onclick="adjustScore('A', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#FF5E62] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="teamBCard" class="relative p-4 rounded-3xl bg-gradient-to-br from-[#f5f3ff] to-[#ede9fe] border-2 border-[#7B61FF]/30 shadow-sm transition-all">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#7B61FF] text-white">Team B</span>
+            <span id="teamBCrown" class="hidden text-xs font-extrabold text-amber-600">👑 Leading</span>
+          </div>
+          <input id="teamBName" value="Team 2" class="font-extrabold text-base bg-white/70 px-2.5 py-1 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-[#7B61FF]/40 mb-2" />
+          <div class="flex items-center justify-between">
+            <div class="relative">
+              <span id="teamBScore" class="inline-block text-4xl font-black text-[#7B61FF] tabular-nums">0</span>
+              <span id="teamBDelta" class="hidden absolute -top-2 -right-9 text-sm font-black text-emerald-600"></span>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="teamBMinusBtn" onclick="adjustScore('B', -currentPointValue)" class="w-12 h-10 rounded-xl bg-white border border-[#7B61FF]/20 font-extrabold text-xs hover:bg-purple-50 active:scale-95 transition">-100</button>
+              <button type="button" id="teamBPlusBtn" onclick="adjustScore('B', currentPointValue)" class="w-12 h-10 rounded-xl bg-[#7B61FF] text-white font-extrabold text-xs shadow hover:brightness-105 active:scale-95 transition">+100</button>
+            </div>
+          </div>
+        </div>
+
+        <p id="poolStatus" class="text-xs text-[#585070] leading-relaxed">
+          Each <strong>New Set</strong> builds a 4 Popular · 4 Mid · 4 Niche round.
+        </p>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const TIERED_POOL = {
+      popular: [
+        { q: "Tamer Ashour Wlad ElHalal", tag: "Pop • Popular", tier: "popular" },
+        { q: "Tamer Ashour Msh Fare2ly", tag: "Pop • Popular", tier: "popular" },
+        { q: "Wegz El Hazz", tag: "Hip-Hop • Popular", tier: "popular" },
+        { q: "TUL8TE Wala Ash Wala Kan", tag: "Alt-Pop • Popular", tier: "popular" },
+        { q: "TUL8TE Garee2a Awy", tag: "Alt-Pop • Popular", tier: "popular" },
+        { q: "Saint Levant Marwan Moussa Kalamantina", tag: "Rap/Pop • Popular", tier: "popular" },
+        { q: "Cairokee El Sekka Shemal", tag: "Rock • Popular", tier: "popular" },
+        { q: "Sherine El Watar El Hassas", tag: "Pop • Popular", tier: "popular" },
+        { q: "Mohamed Hamaki Ma Balash", tag: "Pop • Popular", tier: "popular" },
+        { q: "Amr Diab Tamally Maak", tag: "Pop • Popular", tier: "popular" },
+        { q: "Amr Diab Khatfouni", tag: "Pop • Popular", tier: "popular" },
+        { q: "Al Shami Doctor", tag: "Levant • Popular", tier: "popular" }
+      ],
+      mid: [
+        { q: "Lege-Cy 3alam Kadaba", tag: "OST/Alt • Mid", tier: "mid" },
+        { q: "Marwan Pablo Lege-Cy Shoft Kalam", tag: "Hip-Hop • Mid", tier: "mid" },
+        { q: "Ziad Zaza Wala Meen", tag: "Rap • Mid", tier: "mid" },
+        { q: "Ramy Sabry El Hob Eibna", tag: "Pop • Mid", tier: "mid" },
+        { q: "Hamza Namira Dari Ya Alby", tag: "Indie/Pop • Mid", tier: "mid" },
+        { q: "Sharmoofers Khalas Hasaytar", tag: "Funk/Indie • Mid", tier: "mid" },
+        { q: "Massar Egbari Cheerophobia", tag: "Indie Rock • Mid", tier: "mid" },
+        { q: "Nassif Zeytoun Abu Ward", tag: "Levant • Mid", tier: "mid" },
+        { q: "Bessan Ismail Fouad Jned", tag: "Levant • Mid", tier: "mid" },
+        { q: "Cairokee James Dean", tag: "Rock • Mid", tier: "mid" },
+        { q: "Amr Diab Wein Ayamo", tag: "Pop • Mid", tier: "mid" },
+        { q: "Kadim Al Sahir Zidini Ishqan", tag: "Tarab • Mid", tier: "mid" }
+      ],
+      niche: [
+        { q: "Maryam Saleh Maurice Louca", tag: "Experimental • Niche", tier: "niche" },
+        { q: "Dina El Wedidi Fi Belad El Agayeb", tag: "Folk/Indie • Niche", tier: "niche" },
+        { q: "El Morabba3 Asheek", tag: "Indie Rock • Niche", tier: "niche" },
+        { q: "Autostrad Mashtoob", tag: "Alt Rock • Niche", tier: "niche" },
+        { q: "Yasmine Hamdan Al Jamilat", tag: "Electro-Folk • Niche", tier: "niche" },
+        { q: "Tania Saleh Beirut Windows", tag: "Indie • Niche", tier: "niche" },
+        { q: "Apo and the Apostles Bandora Blues", tag: "Levant Indie • Niche", tier: "niche" },
+        { q: "Mashrou Leila Maghawir", tag: "Alt • Niche", tier: "niche" },
+        { q: "Soapkills Tango", tag: "Trip-Hop • Niche", tier: "niche" },
+        { q: "Majida El Roumi Kalemat", tag: "Classic • Niche", tier: "niche" },
+        { q: "Zaid Khaled Hassess Bik", tag: "Alt • Niche", tier: "niche" },
+        { q: "Umm Kulthum Enta Omri", tag: "Tarab • Niche", tier: "niche", strictArtist: true }
+      ]
+    };
+
+    const LYRICS_POOL = [
+      { tag: "عمرو دياب", snippet: "لسه على حالي... ولا نسيت هواك... لسه بنده عليك... _____ ___ _______", answer: "وعمري ما بنساك", year: "2000", writer: "أيمن بهجت قمر", query: "Amr Diab Tamally Maak" },
+      { tag: "نانسي عجرم", snippet: "يا طبطب يا دلع... قالي أقولك إيه... لو زعلتك مرة... _____ ________", answer: "لازم تصالحني", year: "2006", writer: "أيمن بهجت قمر", query: "Nancy Ajram Ya Tabtab" },
+      { tag: "محمد حماقي", snippet: "أحلى حاجة فيكي... إن روحك حلوة بتطمن... _____ _____ _____ ____", answer: "ضحكتك دي هي اللي بتجنن", year: "2010", writer: "أمير طعيمة", query: "Mohamed Hamaki Ahla Haga Feeky" },
+      { tag: "شيرين عبدالوهاب", snippet: "كده يا قلبي يا حتة مني... كل حاجة حلوة فيّ ماتت _____ ___", answer: "وياك خلاص", year: "2018", writer: "أمير طعيمة", query: "Sherine El Watar El Hassas" },
+      { tag: "حسين الجسمي", snippet: "لقيت الطبطبة... ولما لقيتك طمن قلبي... _____ ____________", answer: "معاك الأيام بقت أحلى", year: "2020", writer: "أيمن بهجت قمر", query: "Hussain Al Jassmi Bel Bont El3areedh" },
+      { tag: "حمزة نمرة", snippet: "داري يا قلبي مهما كان... _____ ___ ___ ____", answer: "هيجي يوم ونرتاح", year: "2018", writer: "محمود فاروق", query: "Hamza Namira Dari Ya Alby" },
+      { tag: "تامر عاشور", snippet: "هيجيلي موجوع دموعه في عينه... _____ ____ ____", answer: "تعبان ومخنوق", year: "2024", writer: "عليم", query: "Tamer Ashour Hayegyly Mogo" }
     ];
 
-    const fetched = await Promise.all(
-      plan.map(async item => {
-        const track = await fetchTrack(item);
-        return track ? { ...track, tier: item.tier } : null;
-      })
-    );
+    const ROUND_QUOTA = { popular: 4, mid: 4, niche: 4 };
+    const EXTEND_STAGES = [
+      { points: 100, durationMs: 8000, label: "Cue 8s", nextBtn: "+5s Build Cue (50 pts)", modeName: "early/build cue" },
+      { points: 50, durationMs: 5000, label: "Cue +5s", nextBtn: "Deep Cut Cue (25 pts)", modeName: "extended build cue" },
+      { points: 25, durationMs: 5000, label: "Deep Cut", nextBtn: "Max Cues Used", modeName: "deep-cut cue" }
+    ];
+    const BANNED_WORDS = ["remix", "cover", "tribute", "karaoke", "instrumental", "dj ", "club mix", "mashup", "rework", "edit)"];
+    const UMM_NAMES = ["umm kulthum", "om kalthoum", "oum kalsoum", "um kulthum", "أم كلثوم", "ام كلثوم"];
 
-    deck = shuffle(fetched.filter(Boolean));
-    index = 0;
+    let selectedStartMode = "blind";
+    let gameMode = "blind";
+    let cueZone = "intro";
+    let usedTierKeys = new Set();
+    let deck = [];
+    let index = 0;
+    let scores = { A: 0, B: 0 };
+    let blindTimeout = null;
+    let cutoffTimeout = null;
+    let cutoffPauseAt = 12;
+    let timerInterval = null;
+    let lyricsTimerInterval = null;
+    let lyricsTimeLeft = 30;
+    let revealed = false;
+    let extendStage = 0;
+    let currentPointValue = 100;
+    let currentLyricIndex = 0;
 
-    const counts = deck.reduce((acc, t) => {
-      acc[t.tier] = (acc[t.tier] || 0) + 1;
-      return acc;
-    }, {});
-    document.getElementById("poolStatus").innerHTML =
-      `Round mix — Popular: <strong>${counts.popular || 0}</strong> · Mid: <strong>${counts.mid || 0}</strong> · Niche: <strong>${counts.niche || 0}</strong>.`;
+    const player = document.getElementById("player");
+    const revealCard = document.getElementById("revealCard");
+    const extendBtn = document.getElementById("extendBtn");
 
-    if (deck.length) {
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    document.querySelectorAll(".start-mode-card").forEach(card => {
+      card.addEventListener("click", () => {
+        selectedStartMode = card.dataset.startMode;
+        document.querySelectorAll(".start-mode-card").forEach(c => {
+          const active = c.dataset.startMode === selectedStartMode;
+          c.className = active
+            ? "start-mode-card p-5 rounded-3xl border-2 border-[#7B61FF] bg-[#f5f3ff] shadow-md transition flex flex-col justify-between"
+            : "start-mode-card p-5 rounded-3xl border-2 border-[#282240]/10 bg-white hover:border-[#7B61FF]/40 transition flex flex-col justify-between";
+        });
+      });
+    });
+
+    window.launchGameFromStart = () => {
+      const a = document.getElementById("startTeamA").value.trim() || "Team 1";
+      const b = document.getElementById("startTeamB").value.trim() || "Team 2";
+      document.getElementById("teamAName").value = a;
+      document.getElementById("teamBName").value = b;
+
+      document.getElementById("startScreen").classList.add("hidden");
+      const shell = document.getElementById("gameShell");
+      shell.classList.remove("hidden");
+      shell.classList.add("flex");
+
+      syncLeaderboardUI();
+      switchGameMode(selectedStartMode);
+      if (!deck.length && selectedStartMode !== "lyrics") {
+        buildTieredDeck();
+      }
+    };
+
+    window.backToStartScreen = () => {
+      stopAll();
+      document.getElementById("gameShell").classList.add("hidden");
+      document.getElementById("gameShell").classList.remove("flex");
+      document.getElementById("startScreen").classList.remove("hidden");
+    };
+
+    function stopAll() {
+      clearTimeout(blindTimeout);
+      clearTimeout(cutoffTimeout);
+      clearInterval(timerInterval);
+      clearInterval(lyricsTimerInterval);
+      player.pause();
+      document.getElementById("orbRing").classList.add("hidden");
+      document.getElementById("cutoffRing").classList.add("hidden");
+    }
+
+    window.switchGameMode = (mode) => {
+      gameMode = mode;
+      stopAll();
+      revealCard.classList.add("hidden");
+
+      const btns = {
+        blind: document.getElementById("modeBlindBtn"),
+        lyrics: document.getElementById("modeLyricsBtn"),
+        cutoff: document.getElementById("modeCutoffBtn")
+      };
+      Object.keys(btns).forEach(k => {
+        btns[k].className = k === mode
+          ? "px-3 py-1.5 rounded-full bg-[#7B61FF] text-white shadow transition"
+          : "px-3 py-1.5 rounded-full text-[#585070] hover:text-[#282240] transition";
+      });
+
+      document.getElementById("viewBlind").classList.toggle("hidden", mode !== "blind");
+      document.getElementById("viewLyrics").classList.toggle("hidden", mode !== "lyrics");
+      document.getElementById("viewCutoff").classList.toggle("hidden", mode !== "cutoff");
+
+      if (mode === "blind") {
+        if (deck.length) loadCurrentTrack();
+        else buildTieredDeck();
+      } else if (mode === "lyrics") {
+        loadLyricsQuestion();
+      } else if (mode === "cutoff") {
+        if (deck.length) loadCutoffTrack();
+        else buildTieredDeck();
+      }
+    };
+
+    function computeCueStart(stageIdx) {
+      const dur = Number.isFinite(player.duration) && player.duration > 14 ? player.duration : 30;
+      if (stageIdx === 0) return cueZone === "intro" ? 1 : Math.max(7, Math.floor(dur * 0.28));
+      if (stageIdx === 1) return cueZone === "intro" ? 6 : Math.max(10, Math.floor(dur * 0.46));
+      return Math.max(4, Math.min(dur - 7, Math.floor(dur * 0.16)));
+    }
+
+    function syncStageUI() {
+      const stage = EXTEND_STAGES[extendStage];
+      currentPointValue = stage.points;
+      const badge = document.getElementById("pointBadge");
+      badge.textContent = `Value: ${stage.points} pts`;
+      badge.className = stage.points === 100
+        ? "px-4 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs font-extrabold tracking-wide uppercase"
+        : stage.points === 50
+          ? "px-4 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold tracking-wide uppercase"
+          : "px-4 py-1 rounded-full bg-orange-100 text-orange-800 text-xs font-extrabold tracking-wide uppercase";
+
+      extendBtn.textContent = stage.nextBtn;
+      extendBtn.disabled = revealed || extendStage >= EXTEND_STAGES.length - 1;
+      if (!revealed) document.getElementById("playLabel").textContent = stage.label;
+
+      document.getElementById("teamAPlusBtn").textContent = `+${stage.points}`;
+      document.getElementById("teamAMinusBtn").textContent = `-${stage.points}`;
+      document.getElementById("teamBPlusBtn").textContent = `+${stage.points}`;
+      document.getElementById("teamBMinusBtn").textContent = `-${stage.points}`;
+    }
+
+    function syncTierBadge(tier) {
+      const el = document.getElementById("tierBadge");
+      const label = tier ? tier.toUpperCase() : "MIXED";
+      el.textContent = `Tier: ${label}`;
+      el.className = tier === "niche"
+        ? "px-3 py-1 rounded-full bg-purple-100 text-[#7B61FF] text-xs font-extrabold uppercase"
+        : tier === "mid"
+          ? "px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold uppercase"
+          : "px-3 py-1 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold uppercase";
+    }
+
+    function syncLeaderboardUI() {
+      const aCard = document.getElementById("teamACard");
+      const bCard = document.getElementById("teamBCard");
+      const aCrown = document.getElementById("teamACrown");
+      const bCrown = document.getElementById("teamBCrown");
+      const banner = document.getElementById("leaderBanner");
+      const aName = document.getElementById("teamAName").value.trim() || "Team 1";
+      const bName = document.getElementById("teamBName").value.trim() || "Team 2";
+
+      aCrown.classList.add("hidden");
+      bCrown.classList.add("hidden");
+      aCard.classList.remove("ring-4", "ring-amber-300");
+      bCard.classList.remove("ring-4", "ring-amber-300");
+
+      if (scores.A > scores.B) {
+        aCrown.classList.remove("hidden");
+        aCard.classList.add("ring-4", "ring-amber-300");
+        banner.textContent = `👑 ${aName} leads by ${scores.A - scores.B}`;
+      } else if (scores.B > scores.A) {
+        bCrown.classList.remove("hidden");
+        bCard.classList.add("ring-4", "ring-amber-300");
+        banner.textContent = `👑 ${bName} leads by ${scores.B - scores.A}`;
+      } else {
+        banner.textContent = "Tied — Game On!";
+      }
+    }
+
+    function isCleanHit(hit, item) {
+      if (!hit || !hit.previewUrl) return false;
+      const combined = `${hit.trackName || ""} ${hit.artistName || ""} ${hit.collectionName || ""}`.toLowerCase();
+      if (BANNED_WORDS.some(w => combined.includes(w))) return false;
+      const artist = (hit.artistName || "").toLowerCase();
+      if (artist.includes("george wassouf") || artist.includes("جورج وسوف")) return false;
+      if (item.strictArtist) return UMM_NAMES.some(n => artist.includes(n));
+      return true;
+    }
+
+    async function fetchTrack(item) {
+      try {
+        const res = await fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(item.q)}&media=music&limit=8`);
+        const data = await res.json();
+        const hit = (data.results || []).find(r => isCleanHit(r, item));
+        if (!hit) return null;
+        return {
+          title: hit.trackName,
+          artist: hit.artistName,
+          cover: (hit.artworkUrl100 || "").replace("100x100", "300x300"),
+          previewUrl: hit.previewUrl,
+          tag: item.tag,
+          tier: item.tier
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function pickBalancedBatch(tier, quota) {
+      const pool = TIERED_POOL[tier] || [];
+      let candidates = pool.filter(item => !usedTierKeys.has(`${tier}:${item.q}`));
+      if (candidates.length < quota) {
+        pool.forEach(item => usedTierKeys.delete(`${tier}:${item.q}`));
+        candidates = [...pool];
+      }
+      const chosen = shuffle(candidates).slice(0, quota);
+      chosen.forEach(item => usedTierKeys.add(`${tier}:${item.q}`));
+      return chosen;
+    }
+
+    async function buildTieredDeck() {
+      stopAll();
+      revealed = false;
+      extendStage = 0;
+      syncStageUI();
+      revealCard.classList.add("hidden");
+      document.getElementById("deckCounter").textContent = "Loading 4/4/4 mix...";
+
+      const plan = [
+        ...pickBalancedBatch("popular", ROUND_QUOTA.popular),
+        ...pickBalancedBatch("mid", ROUND_QUOTA.mid),
+        ...pickBalancedBatch("niche", ROUND_QUOTA.niche)
+      ];
+
+      const fetched = await Promise.all(plan.map(fetchTrack));
+      deck = shuffle(fetched.filter(Boolean));
+      index = 0;
+
+      const counts = deck.reduce((acc, t) => {
+        acc[t.tier] = (acc[t.tier] || 0) + 1;
+        return acc;
+      }, {});
+      document.getElementById("poolStatus").innerHTML =
+        `Round mix — Popular: <strong>${counts.popular || 0}</strong> · Mid: <strong>${counts.mid || 0}</strong> · Niche: <strong>${counts.niche || 0}</strong>.`;
+
+      if (!deck.length) {
+        document.getElementById("deckCounter").textContent = "No tracks";
+        document.getElementById("statusText").textContent = "Preview lookup failed. Try New Set.";
+        return;
+      }
+
       if (gameMode === "blind") loadCurrentTrack();
       if (gameMode === "cutoff") loadCutoffTrack();
     }
-  }
 
-  // Point the New Set button to the balanced mixer
-  const reshuffleBtn = document.getElementById("reshuffleBtn");
-if (reshuffleBtn) {
-  reshuffleBtn.onclick = () => {
-    if (gameMode === "lyrics") { currentLyricIndex = 0; loadLyricsQuestion(); }
-    else buildTieredDeck();
-  };
-}
-    
+    function loadCurrentTrack() {
+      stopAll();
+      revealed = false;
+      extendStage = 0;
+      syncStageUI();
+      revealCard.classList.add("hidden");
+      const current = deck[index];
+      if (!current) return;
+      syncTierBadge(current.tier);
+      player.src = current.previewUrl;
+      document.getElementById("deckCounter").textContent = `Track ${index + 1} / ${deck.length}`;
+      document.getElementById("statusText").innerHTML = 'Starts away from the hook. Tap <strong>Cue 8s</strong>.';
+      document.getElementById("playIcon").textContent = "▶";
+      document.getElementById("timerReadout").textContent = "15s";
+      document.getElementById("timerBar").style.width = "100%";
+    }
 
-  // Start with balanced mix
-  buildDeck = buildTieredDeck;
-</script>
+    function playCueAtStage(stageIdx) {
+      if (!deck.length) return;
+      clearTimeout(blindTimeout);
+      const stage = EXTEND_STAGES[stageIdx];
+      const startSec = computeCueStart(stageIdx);
+      const go = () => {
+        try { player.currentTime = startSec; } catch {}
+        player.play().catch(() => {});
+        document.getElementById("orbRing").classList.remove("hidden");
+        document.getElementById("playIcon").textContent = "⏸";
+        document.getElementById("statusText").textContent = `Playing ${stage.modeName} (~${Math.round(startSec)}s) — ${stage.points} pts`;
+        blindTimeout = setTimeout(() => {
+          player.pause();
+          document.getElementById("orbRing").classList.add("hidden");
+          document.getElementById("playIcon").textContent = "▶";
+          document.getElementById("statusText").textContent = `Cue ended (${stage.points} pts). Extend, timer, or reveal!`;
+        }, stage.durationMs);
+      };
+      if (player.readyState >= 1) go();
+      else { player.addEventListener("loadedmetadata", go, { once: true }); player.load(); }
+    }
+
+    document.querySelectorAll(".zone-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        cueZone = btn.dataset.zone;
+        document.querySelectorAll(".zone-btn").forEach(b => {
+          b.className = b.dataset.zone === cueZone
+            ? "zone-btn px-3 py-1 rounded-full bg-[#7B61FF] text-white transition"
+            : "zone-btn px-3 py-1 rounded-full text-[#585070] hover:text-[#282240] transition";
+        });
+        if (gameMode === "blind" && !revealed && deck.length) playCueAtStage(extendStage);
+      });
+    });
+
+    document.getElementById("playClipBtn").addEventListener("click", () => {
+      if (!deck.length) return;
+      if (!player.paused) { stopAll(); document.getElementById("playIcon").textContent = "▶"; return; }
+      if (revealed) {
+        player.play().catch(() => {});
+        document.getElementById("orbRing").classList.remove("hidden");
+        document.getElementById("playIcon").textContent = "⏸";
+        return;
+      }
+      playCueAtStage(extendStage);
+    });
+
+    extendBtn.addEventListener("click", () => {
+      if (!deck.length || revealed || extendStage >= EXTEND_STAGES.length - 1) return;
+      extendStage++;
+      syncStageUI();
+      playCueAtStage(extendStage);
+    });
+
+    document.getElementById("startTimerBtn").addEventListener("click", () => {
+      clearInterval(timerInterval);
+      let left = 15;
+      timerInterval = setInterval(() => {
+        left -= 0.2;
+        if (left <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("timerReadout").textContent = "0s";
+          document.getElementById("timerBar").style.width = "0%";
+          return;
+        }
+        document.getElementById("timerReadout").textContent = `${Math.ceil(left)}s`;
+        document.getElementById("timerBar").style.width = `${(left / 15) * 100}%`;
+      }, 200);
+    });
+
+    document.getElementById("revealBtn").addEventListener("click", () => {
+      if (!deck.length) return;
+      clearTimeout(blindTimeout);
+      revealed = true;
+      extendBtn.disabled = true;
+      const current = deck[index];
+      document.getElementById("eraBadge").textContent = current.tag;
+      document.getElementById("trackTitle").textContent = current.title;
+      document.getElementById("artistName").textContent = current.artist;
+      document.getElementById("coverImg").src = current.cover;
+      revealCard.classList.remove("hidden");
+
+      const jump = () => {
+        const dur = Number.isFinite(player.duration) && player.duration > 18 ? player.duration : 30;
+        try { player.currentTime = Math.min(dur - 8, Math.floor(dur * 0.65)); } catch {}
+        player.play().catch(() => {});
+        document.getElementById("orbRing").classList.remove("hidden");
+        document.getElementById("playIcon").textContent = "⏸";
+        document.getElementById("playLabel").textContent = "Famous Part";
+      };
+      if (player.readyState >= 1) jump();
+      else { player.addEventListener("loadedmetadata", jump, { once: true }); player.load(); }
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (!deck.length) return;
+      index = (index + 1) % deck.length;
+      loadCurrentTrack();
+    });
+
+    document.getElementById("burnBtn").addEventListener("click", async () => {
+      if (!deck.length) return;
+      stopAll();
+      const burned = deck[index];
+      deck.splice(index, 1);
+      const tier = burned?.tier || "mid";
+      const replacementSpec = pickBalancedBatch(tier, 1)[0];
+      if (replacementSpec) {
+        const t = await fetchTrack(replacementSpec);
+        if (t) deck.splice(index, 0, t);
+      }
+      if (!deck.length) { buildTieredDeck(); return; }
+      if (index >= deck.length) index = 0;
+      loadCurrentTrack();
+    });
+
+    async function loadLyricsQuestion() {
+      stopAll();
+      revealed = false;
+      revealCard.classList.add("hidden");
+      document.getElementById("blurContainer").classList.add("hidden");
+      document.getElementById("hintVisualBox").classList.remove("hidden");
+      document.getElementById("artworkHintImg").classList.remove("revealed");
+      document.getElementById("hintYearLabel").textContent = "Show";
+      document.getElementById("hintWriterLabel").textContent = "Show";
+
+      const item = LYRICS_POOL[currentLyricIndex];
+      document.getElementById("deckCounter").textContent = `Lyric ${currentLyricIndex + 1} / ${LYRICS_POOL.length}`;
+      document.getElementById("lyricsTag").textContent = item.tag;
+      document.getElementById("lyricsSnippet").textContent = item.snippet;
+
+      if (!item.blurCover && item.query) {
+        const fetched = await fetchTrack({ q: item.query, tag: item.tag, tier: "popular" });
+        if (fetched) item.blurCover = fetched.cover;
+      }
+
+      lyricsTimeLeft = 30;
+      document.getElementById("lyricsTimer").textContent = `${lyricsTimeLeft}s Remaining`;
+      lyricsTimerInterval = setInterval(() => {
+        lyricsTimeLeft--;
+        document.getElementById("lyricsTimer").textContent = lyricsTimeLeft > 0 ? `${lyricsTimeLeft}s Remaining` : "Time's up!";
+        if (lyricsTimeLeft <= 0) clearInterval(lyricsTimerInterval);
+      }, 1000);
+    }
+
+    window.revealLyricHint = (type) => {
+      const item = LYRICS_POOL[currentLyricIndex];
+      if (type === "year") document.getElementById("hintYearLabel").textContent = item.year;
+      if (type === "writer") document.getElementById("hintWriterLabel").textContent = item.writer;
+      if (type === "artwork") {
+        document.getElementById("hintVisualBox").classList.add("hidden");
+        document.getElementById("blurContainer").classList.remove("hidden");
+        const img = document.getElementById("artworkHintImg");
+        img.src = item.blurCover || "";
+        setTimeout(() => img.classList.add("revealed"), 80);
+      }
+    };
+
+    window.showFullLyricsRevealed = () => {
+      clearInterval(lyricsTimerInterval);
+      const item = LYRICS_POOL[currentLyricIndex];
+      document.getElementById("eraBadge").textContent = `${item.tag} • ${item.year}`;
+      document.getElementById("trackTitle").textContent = item.answer;
+      document.getElementById("artistName").textContent = `Writer: ${item.writer}`;
+      document.getElementById("coverImg").src = item.blurCover || "";
+      revealCard.classList.remove("hidden");
+    };
+
+    window.nextLyricsQuestion = () => {
+      currentLyricIndex = (currentLyricIndex + 1) % LYRICS_POOL.length;
+      loadLyricsQuestion();
+    };
+
+    function loadCutoffTrack() {
+      stopAll();
+      revealed = false;
+      revealCard.classList.add("hidden");
+      const current = deck[index];
+      if (!current) return;
+      player.src = current.previewUrl;
+      cutoffPauseAt = 12;
+      document.getElementById("deckCounter").textContent = `Verse ${index + 1} / ${deck.length}`;
+      document.getElementById("cutoffIcon").textContent = "▶";
+      document.getElementById("cutoffLabel").textContent = "Play Verse";
+      document.getElementById("cutoffStatus").innerHTML = 'Plays a verse snippet and cuts off mid-line. Guess the rest, then hit <strong>Reveal &amp; Continue</strong>.';
+    }
+
+    document.getElementById("playCutoffBtn").addEventListener("click", () => {
+      if (!deck.length) return;
+      if (!player.paused) { stopAll(); document.getElementById("cutoffIcon").textContent = "▶"; return; }
+      const go = () => {
+        const dur = Number.isFinite(player.duration) && player.duration > 18 ? player.duration : 30;
+        const startAt = Math.max(4, Math.floor(dur * 0.22));
+        cutoffPauseAt = startAt + 6;
+        try { player.currentTime = startAt; } catch {}
+        player.play().catch(() => {});
+        document.getElementById("cutoffRing").classList.remove("hidden");
+        document.getElementById("cutoffIcon").textContent = "⏸";
+        document.getElementById("cutoffStatus").textContent = "Listening to verse... get ready for the cutoff!";
+        cutoffTimeout = setTimeout(() => {
+          player.pause();
+          document.getElementById("cutoffRing").classList.add("hidden");
+          document.getElementById("cutoffIcon").textContent = "▶";
+          document.getElementById("cutoffStatus").textContent = "CUTOFF! Finish the line, then hit Reveal & Continue Playing.";
+        }, 6000);
+      };
+      if (player.readyState >= 1) go();
+      else { player.addEventListener("loadedmetadata", go, { once: true }); player.load(); }
+    });
+
+    window.revealAndContinueCutoff = () => {
+      if (!deck.length) return;
+      clearTimeout(cutoffTimeout);
+      revealed = true;
+      const current = deck[index];
+      document.getElementById("eraBadge").textContent = current.tag;
+      document.getElementById("trackTitle").textContent = current.title;
+      document.getElementById("artistName").textContent = current.artist;
+      document.getElementById("coverImg").src = current.cover;
+      revealCard.classList.remove("hidden");
+
+      try { player.currentTime = cutoffPauseAt; } catch {}
+      player.play().catch(() => {});
+      document.getElementById("cutoffRing").classList.remove("hidden");
+      document.getElementById("cutoffIcon").textContent = "⏸";
+      document.getElementById("cutoffLabel").textContent = "Continuing...";
+      document.getElementById("cutoffStatus").textContent = "Continuing from where it cut off!";
+    };
+
+    window.nextCutoffTrack = () => {
+      if (!deck.length) return;
+      index = (index + 1) % deck.length;
+      loadCutoffTrack();
+    };
+
+    document.getElementById("reshuffleBtn").addEventListener("click", () => {
+      if (gameMode === "lyrics") {
+        currentLyricIndex = (currentLyricIndex + 1) % LYRICS_POOL.length;
+        loadLyricsQuestion();
+      } else {
+        buildTieredDeck();
+      }
+    });
+
+    window.adjustScore = (team, delta) => {
+      scores[team] += delta;
+      const scoreEl = document.getElementById(`team${team}Score`);
+      const deltaEl = document.getElementById(`team${team}Delta`);
+      scoreEl.textContent = scores[team];
+      scoreEl.classList.remove("score-pop");
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add("score-pop");
+      deltaEl.textContent = delta >= 0 ? `+${delta}` : `${delta}`;
+      deltaEl.className = `absolute -top-2 -right-10 text-sm font-black delta-float ${delta >= 0 ? "text-emerald-600" : "text-rose-600"}`;
+      deltaEl.classList.remove("hidden");
+      setTimeout(() => deltaEl.classList.add("hidden"), 950);
+      syncLeaderboardUI();
+    };
+
+    document.getElementById("teamAName").addEventListener("input", syncLeaderboardUI);
+    document.getElementById("teamBName").addEventListener("input", syncLeaderboardUI);
+    document.getElementById("resetScoresBtn").addEventListener("click", () => {
+      scores = { A: 0, B: 0 };
+      document.getElementById("teamAScore").textContent = "0";
+      document.getElementById("teamBScore").textContent = "0";
+      syncLeaderboardUI();
+    });
+  </script>
+</body>
+</html>
