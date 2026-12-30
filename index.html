@@ -109,10 +109,14 @@
   }
 
   // Point the New Set button to the balanced mixer
-  document.getElementById("reshuffleBtn").onclick = () => {
+  const reshuffleBtn = document.getElementById("reshuffleBtn");
+if (reshuffleBtn) {
+  reshuffleBtn.onclick = () => {
     if (gameMode === "lyrics") { currentLyricIndex = 0; loadLyricsQuestion(); }
     else buildTieredDeck();
   };
+}
+    
 
   // Start with balanced mix
   buildDeck = buildTieredDeck;
